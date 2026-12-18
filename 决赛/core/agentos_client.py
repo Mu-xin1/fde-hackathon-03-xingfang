@@ -47,14 +47,33 @@ DEFAULT_AGENTS: Dict[str, Dict[str, str]] = {
         "env_version": "AGENTOS_COACH_AGENT_VERSION",
         "env_key": "AGENTOS_COACH_API_KEY",
     },
+    "chain": {
+        "slot": "chain",
+        "name": "行访-连锁售前双卡与口径顾问",
+        "role": "连锁SaaS售前运营与IT双卡顾问",
+        "id": "6de13266-00e3-4b4e-b3c6-7dceffd2dc0f",
+        "version": "v2",
+        "kb_name": "行访-产品边界与复购口径手册",
+        "kb_id": "2769209163715942842",
+        "env_id": "AGENTOS_CHAIN_AGENT_ID",
+        "env_version": "AGENTOS_CHAIN_AGENT_VERSION",
+        "env_key": "AGENTOS_CHAIN_API_KEY",
+    },
+}
+
+DEFAULT_KB: Dict[str, Any] = {
+    "name": "行访-产品边界与复购口径手册",
+    "id": "2769209163715942842",
+    "file": "xingfang_product_boundary_kb.md",
+    "attached_slots": ["chain"],
 }
 
 # 仅保存在本机服务进程内存，不写盘、不入包、不对非回环来源开放
 _RUNTIME_STATE: Dict[str, Any] = {
     "base_url": "",
-    "keys": {"visit": "", "coach": ""},
-    "ids": {"visit": "", "coach": ""},
-    "versions": {"visit": "", "coach": ""},
+    "keys": {"visit": "", "coach": "", "chain": ""},
+    "ids": {"visit": "", "coach": "", "chain": ""},
+    "versions": {"visit": "", "coach": "", "chain": ""},
     "insecure_tls": None,
     "traces": [],
     "results": [],
@@ -95,10 +114,13 @@ def _load_dotenv(project_root: Optional[Path] = None) -> Dict[str, str]:
         "AGENTOS_API_KEY",
         "AGENTOS_VISIT_API_KEY",
         "AGENTOS_COACH_API_KEY",
+        "AGENTOS_CHAIN_API_KEY",
         "AGENTOS_VISIT_AGENT_ID",
         "AGENTOS_COACH_AGENT_ID",
+        "AGENTOS_CHAIN_AGENT_ID",
         "AGENTOS_VISIT_AGENT_VERSION",
         "AGENTOS_COACH_AGENT_VERSION",
+        "AGENTOS_CHAIN_AGENT_VERSION",
         "AGENTOS_INSECURE_TLS",
         "AGENTOS_USE_PROXY",
     }
@@ -127,8 +149,8 @@ def _read_setting(name: str, dotenv: Dict[str, str], default: str = "") -> str:
 
 
 def get_agentos_config(slot: str = "visit") -> Dict[str, Any]:
-    """获取指定槽位（visit / coach）的商汤 AgentOS 运行配置。"""
-    slot = "coach" if slot == "coach" else "visit"
+    """获取指定槽位（visit / coach / chain）的商汤 AgentOS 运行配置。"""
+    slot = slot if slot in DEFAULT_AGENTS else "visit"
     meta = DEFAULT_AGENTS[slot]
     dotenv = _load_dotenv()
 
@@ -156,6 +178,8 @@ def get_agentos_config(slot: str = "visit") -> Dict[str, Any]:
         "base_url": base_url,
         "agent_id": agent_id,
         "version": version,
+        "kb_name": meta.get("kb_name", ""),
+        "kb_id": meta.get("kb_id", ""),
         "api_key": api_key,
         "configured": bool(api_key and agent_id and _is_valid_base_url(base_url)),
         "insecure_tls": bool(tls_flag),
@@ -164,24 +188,31 @@ def get_agentos_config(slot: str = "visit") -> Dict[str, Any]:
 
 
 def get_public_status() -> Dict[str, Any]:
-    """返回不含任何密钥的 AgentOS 双智能体状态，供前端展示与 README 核对。"""
+    """返回不含任何密钥的 AgentOS 三智能体状态与知识库信息，供前端展示与 README 核对。"""
     visit = get_agentos_config("visit")
     coach = get_agentos_config("coach")
+    chain = get_agentos_config("chain")
     safe_agent = lambda c: {
         "slot": c["slot"],
         "name": c["name"],
         "role": c["role"],
         "agent_id": c["agent_id"],
         "version": c["version"],
+        "kb_name": c.get("kb_name", ""),
+        "kb_id": c.get("kb_id", ""),
         "configured": c["configured"],
         "endpoint": c["endpoint"],
     }
+    online_count = sum(1 for c in (visit, coach, chain) if c["configured"])
     return {
         "platform": "商汤小浣熊 AgentOS（Raccoon X）",
         "base_url": visit["base_url"],
-        "online": bool(visit["configured"] or coach["configured"]),
+        "online": online_count > 0,
+        "online_count": online_count,
         "both_online": bool(visit["configured"] and coach["configured"]),
-        "agents": {"visit": safe_agent(visit), "coach": safe_agent(coach)},
+        "all_online": online_count == 3,
+        "knowledge_base": dict(DEFAULT_KB),
+        "agents": {"visit": safe_agent(visit), "coach": safe_agent(coach), "chain": safe_agent(chain)},
         "recent_traces": list(_RUNTIME_STATE["traces"][:8]),
         "cached_results_count": len(_RUNTIME_STATE["results"]),
     }
@@ -211,9 +242,9 @@ def set_runtime_config(data: Dict[str, Any]) -> Dict[str, Any]:
     """在本地服务内存中更新/清除 AgentOS 密钥与参数（不落盘）。"""
     if data.get("clear") is True:
         _RUNTIME_STATE["base_url"] = ""
-        _RUNTIME_STATE["keys"] = {"visit": "", "coach": ""}
-        _RUNTIME_STATE["ids"] = {"visit": "", "coach": ""}
-        _RUNTIME_STATE["versions"] = {"visit": "", "coach": ""}
+        _RUNTIME_STATE["keys"] = {"visit": "", "coach": "", "chain": ""}
+        _RUNTIME_STATE["ids"] = {"visit": "", "coach": "", "chain": ""}
+        _RUNTIME_STATE["versions"] = {"visit": "", "coach": "", "chain": ""}
         _RUNTIME_STATE["insecure_tls"] = None
         _RUNTIME_STATE["results"] = []
         return get_public_status()
@@ -227,7 +258,7 @@ def set_runtime_config(data: Dict[str, Any]) -> Dict[str, Any]:
     if "insecure_tls" in data:
         _RUNTIME_STATE["insecure_tls"] = bool(data.get("insecure_tls"))
 
-    for slot in ("visit", "coach"):
+    for slot in ("visit", "coach", "chain"):
         if f"{slot}_agent_id" in data:
             val = str(data.get(f"{slot}_agent_id") or "").strip()
             if val and not re.fullmatch(r"[A-Za-z0-9_-]{8,80}", val):
@@ -263,6 +294,7 @@ def _use_system_proxy() -> bool:
 
 def _open_url(req: urllib.request.Request, *, timeout: float, insecure_tls: bool):
     """默认直连 AgentOS 绕过系统 HTTP 代理（防止 Clash/Mihomo 等本地代理缓存或拖住 SSE 长连接）；
+    若直连出现传输层异常且未强制禁用代理，则自动回退系统默认通道重试一次；
     当单元测试 mock 了 urllib.request.urlopen 时自动走被 mock 的 urlopen。"""
     ctx = _ssl_context(insecure_tls)
     if urllib.request.urlopen is not _REAL_URLOPEN or _use_system_proxy():
@@ -271,7 +303,12 @@ def _open_url(req: urllib.request.Request, *, timeout: float, insecure_tls: bool
         urllib.request.ProxyHandler({}),
         urllib.request.HTTPSHandler(context=ctx),
     )
-    return opener.open(req, timeout=timeout)
+    try:
+        return opener.open(req, timeout=timeout)
+    except urllib.error.HTTPError:
+        raise
+    except Exception:
+        return urllib.request.urlopen(req, timeout=timeout, context=ctx)
 
 
 def _extract_text_from_event(payload: Any) -> Tuple[str, bool]:
@@ -329,8 +366,9 @@ def probe_agent(slot: str = "visit", timeout: float = 12.0) -> Dict[str, Any]:
             info = json.loads(raw) if raw.strip() else {}
     except urllib.error.HTTPError as err:
         raise ValueError(f"AgentOS 鉴权或访问失败（HTTP {err.code}），请检查 API Key 与后端服务开关。") from None
-    except Exception:
-        raise ValueError("无法连接到商汤 AgentOS（180.184.249.160），请确认现场网络连通。") from None
+    except Exception as err:
+        detail = type(err).__name__
+        raise ValueError(f"无法连接到商汤 AgentOS（{cfg['base_url']} · {detail}），请确认现场网络连通。") from None
 
     latency_ms = int((time.monotonic() - started) * 1000)
     raw_ver = str(
@@ -592,11 +630,14 @@ def scan_claim_guard(text: str) -> Dict[str, Any]:
     violations: List[Dict[str, str]] = []
     if not text:
         return {"passed": True, "violation_count": 0, "violations": violations}
-    neg_context = re.compile(r"(?:不承诺|严禁承诺|尚未验证|未验证|不能保证|不保证|不能承诺|不能直接|不要承诺|未提供|尚未核实|禁止)")
+    neg_context = re.compile(
+        r"(?:不承诺|未承诺|严禁承诺|尚未验证|未验证|不能保证|不保证|不能承诺|不能直接|不要承诺|未提供|尚未核实|禁止|"
+        r"是不是|是否|能否|能不能|会不会|追问|店主问|客户问|[？?])"
+    )
     for rule_name, pattern in CLAIM_GUARD_PATTERNS:
         for m in pattern.finditer(text):
-            start = max(0, m.start() - 16)
-            window = text[start:m.end() + 8]
+            start = max(0, m.start() - 18)
+            window = text[start:m.end() + 10]
             if neg_context.search(window):
                 continue
             violations.append({"rule": rule_name, "snippet": m.group(0)})

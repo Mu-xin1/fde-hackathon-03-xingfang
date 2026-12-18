@@ -97,6 +97,8 @@
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
   padding:9px 16px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:12.5px;color:#475569;
 }
+.aos-panel.aos-err{border-color:#fca5a5}
+.aos-panel.aos-err .aos-head{background:linear-gradient(90deg,#7f1d1d 0%,#991b1b 100%)}
 
 /* 增强修改前/修改后红绿对照高亮（吸收队友 A 版本对比视觉） */
 #diff .changes{border:1px solid #9ddbc9;background:#ffffff;border-radius:14px;padding:12px 16px}

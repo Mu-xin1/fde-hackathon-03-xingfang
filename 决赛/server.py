@@ -5,13 +5,14 @@ import mimetypes
 import os
 import threading
 import time
+import uuid
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from socketserver import TCPServer
 from urllib.parse import urlsplit
 
-from core.agentos_client import get_cached_results, get_public_status, probe_agent, set_runtime_config
+from core.agentos_client import get_agentos_config, get_cached_results, get_public_status, probe_agent, set_runtime_config
 from core.fde_engine import apply_standard_s01_mutation
 from core.llm_task_loop import TaskLoopRunner, get_llm_config
 from core.pilot import calculate
@@ -24,6 +25,141 @@ FILES.update("static/" + p.name for p in (ROOT / "static").iterdir()
              if p.suffix in {".css", ".js", ".woff2", ".png", ".webp", ".ico"})
 MAX_BODY = 8 * 1024 * 1024
 MODEL_SLOTS = threading.BoundedSemaphore(4)
+_JOBS_LOCK = threading.Lock()
+_AGENTOS_JOBS = {}
+_AGENTOS_JOB_ORDER = []
+
+
+def start_agentos_job(payload, data):
+    """在后台线程启动商汤 AgentOS 调用并立即返回 job_id，供前端短轮询穿透 Cloudflare 100s 524 与反代缓冲。"""
+    validate_input(payload)
+    if len(payload["visit_records"]) != 1:
+        raise ValueError("请选择一位客户再操作。")
+    task = data.get("task") or "visit"
+    slot = "coach" if task == "coach" else "visit"
+    cfg = get_agentos_config(slot)
+    if not cfg["configured"]:
+        raise ValueError(f"请先配置商汤 AgentOS「{cfg['name']}」的 API Key（点击顶部「商汤 AgentOS」连接）。")
+
+    job_id = str(uuid.uuid4())
+    label_map = {
+        "coach": "新人陪练原话复评",
+        "chain": "连锁运营/IT双卡分析",
+        "change": "条件变更对比分析",
+        "visit": "单店拜访事实分析",
+    }
+    started = time.monotonic()
+    job = {
+        "job_id": job_id,
+        "done": False,
+        "ok": None,
+        "stage": 1,
+        "status": "connecting",
+        "task": task,
+        "slot": slot,
+        "label": label_map.get(task, "智能体调用"),
+        "agent_name": cfg["name"],
+        "version": cfg["version"],
+        "task_id": "",
+        "conversation_id": "",
+        "started_mono": started,
+        "elapsed_ms": 0,
+        "partial_answer": "",
+        "result": None,
+        "error": "",
+    }
+    with _JOBS_LOCK:
+        _AGENTOS_JOBS[job_id] = job
+        _AGENTOS_JOB_ORDER.append(job_id)
+        while len(_AGENTOS_JOB_ORDER) > 24:
+            old_id = _AGENTOS_JOB_ORDER.pop(0)
+            _AGENTOS_JOBS.pop(old_id, None)
+
+    def worker():
+        from core.advisor import agentos_deep_analyze
+
+        def on_event(ev):
+            ev_type = ev.get("type") or "status"
+            with _JOBS_LOCK:
+                job["elapsed_ms"] = int((time.monotonic() - started) * 1000)
+                if ev.get("task_id"):
+                    job["task_id"] = ev["task_id"]
+                if ev.get("conversation_id"):
+                    job["conversation_id"] = ev["conversation_id"]
+                if ev_type == "status":
+                    st = str(ev.get("status") or "")
+                    if st:
+                        job["status"] = st
+                    if st == "accepted":
+                        job["stage"] = max(job["stage"], 2)
+                    elif st:
+                        job["stage"] = max(job["stage"], 3)
+                elif ev_type == "chunk":
+                    job["stage"] = 3
+                    job["status"] = "running"
+                    if ev.get("answer"):
+                        job["partial_answer"] = ev["answer"]
+
+        try:
+            result = agentos_deep_analyze(payload, data, on_event=on_event)
+            with _JOBS_LOCK:
+                job["elapsed_ms"] = int((time.monotonic() - started) * 1000)
+                job["stage"] = 4
+                job["status"] = "completed"
+                job["result"] = result
+                job["ok"] = True
+                job["done"] = True
+        except ValueError as exc:
+            with _JOBS_LOCK:
+                job["elapsed_ms"] = int((time.monotonic() - started) * 1000)
+                job["status"] = "error"
+                job["error"] = str(exc)
+                job["ok"] = False
+                job["done"] = True
+        except Exception:
+            with _JOBS_LOCK:
+                job["elapsed_ms"] = int((time.monotonic() - started) * 1000)
+                job["status"] = "error"
+                job["error"] = "商汤 AgentOS 调用异常，已保留本地规则结果。"
+                job["ok"] = False
+                job["done"] = True
+
+    threading.Thread(target=worker, daemon=True).start()
+    return {
+        "job_id": job_id,
+        "done": False,
+        "stage": 1,
+        "status": "connecting",
+        "label": job["label"],
+        "agent_name": job["agent_name"],
+        "version": job["version"],
+    }
+
+
+def get_agentos_job_snapshot(job_id):
+    with _JOBS_LOCK:
+        job = _AGENTOS_JOBS.get(job_id)
+        if not job:
+            return None
+        elapsed = job["elapsed_ms"] if job["done"] else int((time.monotonic() - job["started_mono"]) * 1000)
+        return {
+            "job_id": job["job_id"],
+            "done": job["done"],
+            "ok": job["ok"],
+            "stage": job["stage"],
+            "status": job["status"],
+            "task": job["task"],
+            "slot": job["slot"],
+            "label": job["label"],
+            "agent_name": job["agent_name"],
+            "version": job["version"],
+            "task_id": job["task_id"],
+            "conversation_id": job["conversation_id"],
+            "elapsed_ms": elapsed,
+            "partial_answer": job["partial_answer"],
+            "result": job["result"],
+            "error": job["error"],
+        }
 
 
 def route(path, data):
@@ -33,7 +169,7 @@ def route(path, data):
         status = set_runtime_config(data)
         probes = {}
         if data.get("probe") is True:
-            for slot in ("visit", "coach"):
+            for slot in ("visit", "coach", "chain"):
                 if status["agents"][slot]["configured"]:
                     try:
                         probes[slot] = probe_agent(slot)
@@ -134,6 +270,14 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(200, get_public_status() if self.agentos_invoke_allowed() else {"online": False, "agents": {}, "recent_traces": []})
         elif path == "api/agentos/results":
             self.send_json(200, {"results": get_cached_results() if self.agentos_invoke_allowed() else []})
+        elif path.startswith("api/agentos/jobs/"):
+            if not self.agentos_invoke_allowed():
+                return self.send_json(403, {"error": "当前服务未开启 AgentOS 共享，请加 --share 参数启动。"})
+            job_id = path[len("api/agentos/jobs/"):].strip("/")
+            snap = get_agentos_job_snapshot(job_id)
+            if not snap:
+                return self.send_json(404, {"error": "未找到对应的推理任务。"})
+            self.send_json(200, snap)
         elif path in FILES and (ROOT / path).is_file():
             mime = mimetypes.guess_type(path)[0] or "application/octet-stream"
             self.send_content(200, (ROOT / path).read_bytes(), mime)
@@ -143,7 +287,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             origin = self.headers.get("Origin")
-            if origin and urlsplit(origin).netloc != self.headers.get("Host"):
+            allowed_hosts = {self.headers.get("Host", "")}
+            if getattr(self.server, "share_agentos", False):
+                xfh = (self.headers.get("X-Forwarded-Host") or "").split(",")[0].strip()
+                if xfh:
+                    allowed_hosts.add(xfh)
+            if origin and urlsplit(origin).netloc not in allowed_hosts:
                 return self.send_json(403, {"error": "请从本应用发起请求。"})
             if self.headers.get_content_type() != "application/json":
                 return self.send_json(415, {"error": "请提交 JSON 数据。"})
@@ -155,11 +304,30 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("请检查提交的数据格式。")
             req_path = urlsplit(self.path).path
             if req_path == "/api/agentos/config" and not self.is_loopback_client():
-                return self.send_json(403, {"error": "仅允许主机本机（127.0.0.1）修改 AgentOS 密钥。"})
-            if (data.get("provider") == "agentos" or req_path in ("/api/agentos/analyze", "/api/agentos/stream")) and not self.agentos_invoke_allowed():
+                mutation_keys = {
+                    "clear", "visit_api_key", "coach_api_key",
+                    "visit_agent_id", "coach_agent_id", "visit_version", "coach_version", "insecure_tls",
+                }
+                has_mutation = any(data.get(k) for k in mutation_keys)
+                if not self.agentos_invoke_allowed() or has_mutation:
+                    return self.send_json(403, {"error": "当前为共享访问，已复用主机商汤配置（无需重填密钥）；如需修改密钥请在本机打开 http://127.0.0.1:8765/。"})
+                # 远程共享模式下允许只读实测连通性（probe），不改写任何配置
+                probes = {}
+                st = get_public_status()
+                if data.get("probe") is True:
+                    for slot in ("visit", "coach"):
+                        if st["agents"][slot]["configured"]:
+                            try:
+                                probes[slot] = probe_agent(slot)
+                            except ValueError as err:
+                                probes[slot] = {"ok": False, "error": str(err)}
+                return self.send_json(200, {"status": get_public_status(), "probes": probes, "readonly_remote": True})
+            if (data.get("provider") == "agentos" or req_path in ("/api/agentos/analyze", "/api/agentos/stream", "/api/agentos/jobs")) and not self.agentos_invoke_allowed():
                 return self.send_json(403, {"error": "当前服务未开启局域网 AgentOS 共享，请加 --share 参数启动。"})
             if data.get("use_model") is True and not self.private_model_allowed():
                 return self.send_json(403, {"error": "当前服务不允许使用本机模型配置。"})
+            if req_path == "/api/agentos/jobs":
+                return self.send_json(200, start_agentos_job(data.get("payload"), data))
             if req_path == "/api/agentos/stream":
                 return self.handle_agentos_stream(data)
             self.send_json(200, route(req_path, data))

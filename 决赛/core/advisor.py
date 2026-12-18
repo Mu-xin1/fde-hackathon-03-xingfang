@@ -278,8 +278,13 @@ def analyze(payload, data, config):
     raw = data.get("completion")
     agentos_trace = None
     if data.get("provider") == "agentos":
-        from .agentos_client import call_agentos_chat, messages_to_agentos_query
-        slot = "coach" if task == "coach" else "visit"
+        from .agentos_client import call_agentos_chat, get_agentos_config, messages_to_agentos_query
+        if task == "coach":
+            slot = "coach"
+        elif task == "chain":
+            slot = "chain" if get_agentos_config("chain")["configured"] else "visit"
+        else:
+            slot = "visit"
         query_text = messages_to_agentos_query(minimal)
         res = call_agentos_chat(slot, query_text, task_label=f"协议分析·{task}")
         raw = res["answer"]
@@ -408,15 +413,21 @@ def analyze(payload, data, config):
 
 
 def agentos_deep_analyze(payload, data, on_event=None):
-    """直接调用商汤小浣熊 AgentOS 双智能体执行业务分析、变更对比或陪练复评，并附本地禁忌承诺红线扫描。"""
+    """直接调用商汤小浣熊 AgentOS 三专职智能体（单店/变更 Agent 1、陪练 Agent 2、连锁双卡 Agent 3）并附本地禁忌承诺红线扫描。"""
     from .agentos_client import call_agentos_chat, get_agentos_config, record_cached_result, scan_claim_guard
 
     task = data.get("task") or "visit"
     record = payload["visit_records"][0]
-    slot = "coach" if task == "coach" else "visit"
+    if task == "coach":
+        slot = "coach"
+    elif task == "chain":
+        slot = "chain" if get_agentos_config("chain")["configured"] else "visit"
+    else:
+        slot = "visit"
     cfg = get_agentos_config(slot)
     if not cfg["configured"]:
-        raise ValueError(f"请先配置商汤 AgentOS「{cfg['name']}」的 API Key（点击顶部「商汤 AgentOS」连接）。")
+        target_name = get_agentos_config("chain")["name"] if task == "chain" else cfg["name"]
+        raise ValueError(f"请先配置商汤 AgentOS「{target_name}」的 API Key（点击顶部「商汤 AgentOS」连接）。")
 
     cards_text = "\n".join(f"- {c['id']}：{c['text']}" for c in payload.get("product_cards", []))
     prev_text = str(data.get("previous_text") or "").strip()

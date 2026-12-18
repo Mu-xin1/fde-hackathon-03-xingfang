@@ -80,6 +80,10 @@ class AgentOSTests(unittest.TestCase):
         self.assertTrue(good["passed"])
         self.assertEqual(good["violation_count"], 0)
 
+        quoted_q = agentos_client.scan_claim_guard("店主追问“那客人结账时是不是会自动减钱？”，学员回答收银自动减钱未核实。")
+        self.assertTrue(quoted_q["passed"])
+        self.assertEqual(quoted_q["violation_count"], 0)
+
     def test_advisor_routes_provider_agentos_and_verifies(self):
         agentos_client.set_runtime_config({"visit_api_key": "secret-demo-key-123456"})
         payload = {**self.public, "visit_records": [dict(self.public["visit_records"][0])]}
