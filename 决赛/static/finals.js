@@ -914,7 +914,7 @@
       ctx.toast(slimMode ? '已切至「✨ 精简演示视图」（隐藏次级栏与底部折叠，聚焦 4 分钟核心主线）' : '已切至「🧩 全量视图」（显示全部辅助工具与展开列表）');
     };
     strip.querySelectorAll('[data-preset]').forEach(btn => {
-      btn.onclick = () => applyPresetText(c, PRESETS[btn.dataset.preset], btn.textContent.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, ''));
+      btn.onclick = () => applyPresetText(c, PRESETS[btn.dataset.preset], btn.textContent.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, ''));
     });
     const fillBtn = strip.querySelector('#fillTraineeBtn');
     if (fillBtn) {

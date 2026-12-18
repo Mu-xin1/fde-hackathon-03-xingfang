@@ -80,7 +80,7 @@
     const countLabel = n => n != null ? n + " 家" : "待确认";
     const baseConfig = () => ({
       pilot_count: counts, store_level_ids: !!facts.store_level_ids, single_pos: facts.pos_count === 1, unified: facts.member_ids_unified === true && !facts.member_id_independent,
-      min_amount: "0.01", refund: "exclude", dedup: "orders", mapped: false
+      min_amount: "0.01", refund: "exclude", dedup: "orders", mapped: Boolean(facts.mapping_verified)
     });
     root.innerHTML = `
       <section class="card pilot-brief">

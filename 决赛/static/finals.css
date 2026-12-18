@@ -193,6 +193,7 @@ body.xf-slim .ai-ask-row,
 body.xf-slim .todo #schedule{display:none!important}
 body.xf-slim .titleline{margin:10px 0 6px}
 body.xf-slim #customer{padding:4px 24px 4px 10px;font-size:13px}
+body.xf-slim .brief small{border-right:0;padding-right:0}
 body.xf-slim .brief{padding:10px 14px;margin-bottom:8px;gap:10px}
 body.xf-slim .finals-strip{padding:8px 12px;margin:6px 0 8px;gap:6px 10px}
 body.xf-slim .f-btn{padding:5px 10px;font-size:12.5px}
