@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>赛题 03｜行访 · 门店拜访与连锁售前助手（决赛演示 PPT）</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: #0f172a;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    color: #0f172a; -webkit-font-smoothing: antialiased;
+  }
+  .deck { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 20px 0 60px; }
+  .slide {
+    width: 1280px; height: 720px; position: relative; overflow: hidden;
+    background: #ffffff; box-shadow: 0 22px 60px rgba(0,0,0,.45);
+    page-break-after: always; break-after: page;
+    display: flex; flex-direction: column;
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+
+  /* 演示控制栏（打印/导出PDF自动隐藏） */
+  .nav-hud {
+    position: fixed; bottom: 14px; right: 20px; z-index: 99;
+    display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+    border-radius: 999px; background: rgba(11,23,54,.88); color: #e2e8f0;
+    border: 1px solid rgba(148,163,184,.35); font-size: 13px; backdrop-filter: blur(8px);
+  }
+  .nav-hud button {
+    border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1);
+    color: #fff; border-radius: 7px; padding: 4px 10px; font-size: 12.5px; cursor: pointer; font-weight: 600;
+  }
+  .nav-hud button:hover { background: rgba(8,121,104,.8); border-color: #34d399; }
+  body.present { overflow: hidden; background: #000; }
+  body.present .deck { padding: 0; gap: 0; height: 100vh; justify-content: center; }
+  body.present .slide { display: none; box-shadow: none; transform-origin: center center; }
+  body.present .slide.active { display: flex; }
+
+  @media print {
+    html, body { background: #fff !important; }
+    .deck { padding: 0; gap: 0; display: block; }
+    .slide { box-shadow: none; margin: 0; display: flex !important; transform: none !important; }
+    .nav-hud { display: none !important; }
+  }
+
+  /* 通用页眉与页脚 */
+  .s-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 44px 14px; border-bottom: 1px solid #e2e8f0; background: #fafcff;
+  }
+  .s-kicker { font-size: 12.5px; font-weight: 700; letter-spacing: 1px; color: #087968; text-transform: uppercase; }
+  .s-title { margin: 3px 0 0; font-size: 26px; font-weight: 800; color: #0b1736; letter-spacing: -.3px; }
+  .s-tag {
+    padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    background: #e6f7f1; color: #066857; border: 1px solid #9ddbc9; white-space: nowrap;
+  }
+  .s-body { flex: 1; padding: 20px 44px 16px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+  .s-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 44px 14px; font-size: 12px; color: #64748b; border-top: 1px solid #eef2f6;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
+    background: #f1f5f9; padding: 1px 6px; border-radius: 4px; color: #0f172a;
+  }
+
+  /* Slide 1 封面 */
+  .cover {
+    background: radial-gradient(circle at 86% 18%, rgba(16,185,129,.22), transparent 36%),
+                radial-gradient(circle at 14% 88%, rgba(59,130,246,.22), transparent 40%),
+                linear-gradient(135deg, #07122b 0%, #0d2549 56%, #0b3a44 100%);
+    color: #f8fafc; padding: 54px 64px 44px; justify-content: space-between;
+  }
+  .cover-top { display: flex; justify-content: space-between; align-items: center; }
+  .cover-pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 999px;
+    background: rgba(126,227,196,.14); border: 1px solid rgba(126,227,196,.42);
+    color: #7ee3c4; font-size: 14px; font-weight: 700; letter-spacing: .5px;
+  }
+  .cover-main { margin: 12px 0; }
+  .cover-main h1 { margin: 0 0 14px; font-size: 54px; line-height: 1.16; font-weight: 800; letter-spacing: -.8px; }
+  .cover-main h1 span { color: #5eead4; }
+  .cover-sub { font-size: 22px; color: #cbd5e1; line-height: 1.5; max-width: 960px; margin: 0 0 24px; }
+  .cover-slogan {
+    display: inline-block; padding: 12px 20px; border-radius: 12px;
+    background: rgba(255,255,255,.08); border-left: 4px solid #34d399;
+    font-size: 18px; font-weight: 600; color: #f1f5f9;
+  }
+  .cover-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+  .cm-card {
+    padding: 16px 18px; border-radius: 14px;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15);
+  }
+  .cm-card b { display: block; font-size: 24px; color: #5eead4; margin-bottom: 4px; }
+  .cm-card span { font-size: 13px; color: #cbd5e1; line-height: 1.4; display: block; }
+
+  /* 卡片与栅格 */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; flex: 1; }
+  .box {
+    border: 1px solid #dbe4f0; border-radius: 14px; padding: 16px 18px; background: #ffffff;
+    display: flex; flex-direction: column;
+  }
+  .box.tint { background: #f8fbff; border-color: #c7daf7; }
+  .box.mint { background: #f0fdfa; border-color: #9ddbc9; }
+  .box.amber { background: #fffbeb; border-color: #f6d38b; }
+  .box h3 { margin: 0 0 8px; font-size: 17px; color: #0b1736; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .box p, .box li { font-size: 14px; line-height: 1.56; color: #334155; margin: 4px 0; }
+  .box ul { margin: 4px 0 0; padding-left: 18px; }
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  .badge.ok { background: #dcfce7; color: #166534; }
+  .badge.warn { background: #fef3c7; color: #92400e; }
+  .badge.bad { background: #fee2e2; color: #991b1b; }
+  .badge.blue { background: #dbeafe; color: #1d4ed8; }
+
+  /* Trace 顶部黑底实测条 */
+  .trace-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 16px; border-radius: 11px;
+    background: linear-gradient(90deg, #0b1736 0%, #123458 100%); color: #e2e8f0; font-size: 13px;
+  }
+  .trace-bar b { color: #7ee3c4; }
+  .trace-bar code { background: rgba(255,255,255,.14); color: #ffffff; font-size: 12px; }
+
+  /* 5 栏工作流 */
+  .wf-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .wf-card {
+    border-radius: 13px; padding: 14px 14px; border: 1.5px solid #cbd5e1; background: #fff;
+    display: flex; flex-direction: column; gap: 6px; position: relative;
+  }
+  .wf-card.ai { border-color: #3b82f6; background: #f5f9ff; border-top: 5px solid #1d4ed8; }
+  .wf-card.hu { border-color: #d97706; background: #fffdf5; border-top: 5px solid #d97706; }
+  .wf-card.loop { border-color: #059669; background: #f2fdf8; border-top: 5px solid #059669; }
+  .wf-card .step { font-size: 12px; font-weight: 800; color: #475569; }
+  .wf-card h4 { margin: 0; font-size: 15.5px; color: #0b1736; }
+  .wf-card p { margin: 0; font-size: 13px; line-height: 1.48; color: #334155; }
+  .wf-card .meta { margin-top: auto; padding-top: 6px; border-top: 1px dashed #cbd5e1; font-size: 11.5px; color: #475569; font-weight: 600; }
+
+  /* 红绿对比 */
+  .diff-before { background: #fef2f2; border: 1px solid #fecaca; border-left: 5px solid #dc2626; border-radius: 12px; padding: 13px 15px; }
+  .diff-after { background: #ecfdf5; border: 1px solid #a7f3d0; border-left: 5px solid #059669; border-radius: 12px; padding: 13px 15px; }
+  .diff-before h4, .diff-after h4 { margin: 0 0 6px; font-size: 15px; }
+  .diff-before h4 { color: #991b1b; }
+  .diff-after h4 { color: #065f46; }
+
+  /* 实测输出框 */
+  .aos-verbatim {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 13px 16px;
+    font-size: 13.5px; line-height: 1.56; color: #1e293b; flex: 1;
+  }
+  .aos-verbatim .v-item { margin-bottom: 8px; }
+  .aos-verbatim .v-item:last-child { margin-bottom: 0; }
+  .aos-verbatim b { color: #0b1736; }
+  .quote-hl { background: #fef3c7; padding: 1px 5px; border-radius: 4px; color: #92400e; font-weight: 600; }
+  .fail-hl { background: #fee2e2; padding: 1px 5px; border-radius: 4px; color: #991b1b; font-weight: 700; }
+
+  /* 表格 */
+  table.ppt-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.ppt-tbl th { background: #0f172a; color: #f8fafc; text-align: left; padding: 9px 11px; font-weight: 700; }
+  table.ppt-tbl td { padding: 9px 11px; border-bottom: 1px solid #e2e8f0; vertical-align: top; line-height: 1.48; color: #1e293b; }
+  table.ppt-tbl tr.fail-row td { background: #fef2f2; }
+  table.ppt-tbl tr:nth-child(even):not(.fail-row) td { background: #f8fafc; }
+</style>
+</head>
+<body>
+<div class="nav-hud">
+  <button id="prevBtn">← 上一页</button>
+  <span id="pageInd">1 / 7</span>
+  <button id="nextBtn">下一页 →</button>
+  <button id="fsBtn">全屏演示</button>
+</div>
+
+<div class="deck" id="deck">
+
+<!-- ==================== SLIDE 1: 封面 ==================== -->
+<section class="slide cover active">
+  <div class="cover-top">
+    <span class="cover-pill">2026 小浣熊杯 FDE 黑客松大赛 · 决赛答辩</span>
+    <span style="font-size:14px;color:#94a3b8;font-weight:600">赛题 03｜SaaS 销售：门店拜访与连锁售前助手</span>
+  </div>
+  <div class="cover-main">
+    <h1>行访 <span>XingFang</span><br>门店拜访与连锁售前助手</h1>
+    <p class="cover-sub">基于商汤小浣熊 AgentOS 三专职智能体 × 平台知识库 × 确定性红线护栏，帮一线销售与主管把「产品证实能 × 客户想要 × 现场做得到」精准对齐。</p>
+    <div class="cover-slogan">核心价值：少许一个做不到的承诺，多约一个做得到的下一步</div>
+  </div>
+  <div class="cover-metrics">
+    <div class="cm-card"><b>3 Agents + 1 KB</b><span>商汤 Raccoon X 已发布 v4/v3/v3<br>+ 产品边界知识库（服务中）</span></div>
+    <div class="cm-card"><b>禁忌承诺 0</b><span>原文逐字校验 + Claim Guard<br>自动拦截自动减钱/报价/工期越界</span></div>
+    <div class="cm-card"><b>4/4 → 3/4 联动</b><span>改现场条件瞬间出红绿对照<br>陪练自动复评揪出冲突原句</span></div>
+    <div class="cm-card"><b>110 项单测 100%</b><span>单店/连锁/陪练/CSV/AgentOS<br>0.37s 全量通过 · 零密钥安全架构</span></div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 2: 业务痛点与定位 ==================== -->
+<section class="slide">
+  <div class="s-head">
+    <div>
+      <div class="s-kicker">01 · 业务痛点与产品定位</div>
+      <h2 class="s-title">痛点不是“不会写话术”，而是“把客户愿望当成产品承诺”</h2>
+    </div>
+    <span class="s-tag">2 分钟讲解 · 0:00–0:30</span>
+  </div>
+  <div class="s-body">
+    <div class="grid-3" style="flex:0 0 auto">
+      <div class="box">
+        <h3><span>地推单店（S01 / S03）</span><span class="badge warn">3 分钟高压</span></h3>
+        <ul>
+          <li>老板不想换收银，只给 3 分钟看发券到核销，当场追问<strong>“结账会不会自动减钱”</strong>；</li>
+          <li>现场人手随时变化（午间 2 人→<strong>高峰仅 1 人无法手动核销</strong>），旧方案立刻失效却没人及时撤回。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3><span>连锁 KA（S02 / S04）</span><span class="badge bad">口径风险</span></h3>
+        <ul>
+          <li>30 家店仅选 3 家试点，运营和 IT 同场开会诉求完全不同；</li>
+          <li>两套 POS 会员编号独立且 IT 未确认映射，<strong>强行合报跨系统总复购率会严重失真</strong>。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3><span>销售主管带教（新人陪练）</span><span class="badge blue">原话复评</span></h3>
+        <ul>
+          <li>传统晨会点评靠主观印象，新人只背标准话术不看最新现场条件；</li>
+          <li>需要按可观察检查点<strong>逐字引用学员原话</strong>，条件一变自动重评纠偏。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="box mint" style="flex:1;justify-content:center">
+      <h3><span>资料边界三态铁律（P01–P04 / S04）—— 所有 AI 输出严禁越界</span><span class="badge ok">已入库 Raccoon X 知识库</span></h3>
+      <table class="ppt-tbl" style="margin-top:6px">
+        <thead><tr><th style="width:90px">依据</th><th style="width:170px">边界状态</th><th>已证实能力与严禁越界红线</th></tr></thead>
+        <tbody>
+          <tr><td><b>P01</b></td><td><span class="badge ok">已证实 · 可演示</span></td><td>顾客扫码登记会员；店员在独立网页建券、设有效期并向选定会员发放。</td></tr>
+          <tr><td><b>P02</b></td><td><span class="badge warn">部分可演示 / 禁承诺</span></td><td>网页手动核销可演示；<strong>POS 结账自动抵扣未验证严禁承诺</strong>，必追问<strong>品牌、版本、接口权限</strong>。</td></tr>
+          <tr><td><b>P03 / S04</b></td><td><span class="badge warn">导入可演示 / 映射红线</span></td><td>四字段 CSV（门店/会员/时间/实付）导入汇总；同自然月试点店 ≥2 笔/≥1 笔去重会员；<strong>跨系统未验证映射严禁合报</strong>。</td></tr>
+          <tr><td><b>P04</b></td><td><span class="badge bad">资料空白 · 禁止编造</span></td><td>未提供专属报价、已验证 POS 对接清单或上线工期，一律标注转商务 / 技术 / 交付确认。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="s-foot"><span>行访 XingFang · 2026 小浣熊杯 FDE 黑客松决赛</span><span>2 / 7</span></div>
+</section>
+
+<!-- ==================== SLIDE 3: 商汤 AgentOS 三智能体架构与人机分工 ==================== -->
+<section class="slide">
+  <div class="s-head">
+    <div>
+      <div class="s-kicker">02 · 商汤小浣熊 AgentOS 架构与工作流编排</div>
+      <h2 class="s-title">3 专职智能体 + 平台知识库 + 确定性护栏 + HITL 三道关口</h2>
+    </div>
+    <span class="s-tag">AgentOS 应用核心设计 · 0:30–1:45</span>
+  </div>
+  <div class="s-body">
+    <div class="wf-row" style="flex:1">
+      <div class="wf-card hu">
+        <div class="step">STEP 01 · 输入底座</div>
+        <h4>现场采集与知识库</h4>
+        <p>录入脱敏单店/连锁原话、四字段 CSV；挂载商汤平台知识库《产品边界与复购口径手册》。</p>
+        <div class="meta">KB ID: 2769209163715942842<br>文件: product_boundary_kb.md</div>
+      </div>
+      <div class="wf-card ai">
+        <div class="step">STEP 02 · 商汤 Agent 1</div>
+        <h4>单店拜访与变更分析</h4>
+        <p>抽取逐字原文证据、生成 3 分钟演示与自动减钱追问；高峰 2人→1人立刻出红绿对照撤回旧案。</p>
+        <div class="meta">已发布 v4 · 服务中<br>722c81e6-...（无 KB 提速）</div>
+      </div>
+      <div class="wf-card ai">
+        <div class="step">STEP 03 · 商汤 Agent 3</div>
+        <h4>连锁运营 / IT 双卡</h4>
+        <p>结合知识库将 S02 拆为运营卡（30选3/S04口径）与 IT 核查卡（未验证禁合报、已验证切正向态）。</p>
+        <div class="meta">已发布 v3 · 绑定 KB<br>6de13266-...</div>
+      </div>
+      <div class="wf-card loop">
+        <div class="step">STEP 04 · 商汤 Agent 2</div>
+        <h4>新人陪练原话闭环</h4>
+        <p>与单店最新事实实时联动：按 4 检查点逐字引文复评，条件变更后同一回答自动判 3/4 FAIL。</p>
+        <div class="meta">已发布 v3 · 服务中<br>3a0285b3-...</div>
+      </div>
+      <div class="wf-card hu">
+        <div class="step">STEP 05 · 护栏与 HITL</div>
+        <h4>确定性校验 + 人工放行</h4>
+        <p>原文逐字校验 + Claim Guard（禁忌承诺 0）+ 主管 5 项红线勾选签认，留痕归档导出。</p>
+        <div class="meta">零越权承诺 · 110 项单测<br>台账可导出脱敏证据 JSON</div>
+      </div>
+    </div>
+    <div class="grid-2" style="flex:0 0 auto">
+      <div class="box tint" style="padding:12px 16px">
+        <h3 style="font-size:15px">为什么“3 专职智能体 + 本地状态机”而不是 1 个大 Prompt？</h3>
+        <p style="font-size:13.5px">① <strong>角色与口径隔离</strong>：单店地推、连锁 KA、主管带教视角完全不同，拆为 3 个独立版本 Agent 便于评测迭代；② <strong>状态机分流路由防级联超时</strong>，并叠加确定性护栏锁死合规底线。</p>
+      </div>
+      <div class="box amber" style="padding:12px 16px">
+        <h3 style="font-size:15px">针对平台高峰响应慢的工程优化（已全部上线）</h3>
+        <p style="font-size:13.5px">① <strong>双端精简极速模式</strong>（输出从 2,700 字压缩至 ~200 字 4 行现场卡）；② <strong>同输入指纹缓存 + 异步轮询</strong>（穿透公网超时）；③ <strong>本地规则毫秒级秒出 + AgentOS 异步归档</strong>，现场演示 0 冷场。</p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>行访 XingFang · 后端直连 SSE 协议 + 异步任务轮询 + Claim Guard 双重保障</span><span>3 / 7</span></div>
+</section>
+
+<!-- ==================== SLIDE 4: 实测结果 ① Agent 1 单店改条件 ==================== -->
+<section class="slide">
+  <div class="s-head">
+    <div>
+      <div class="s-kicker">03 · 商汤 AgentOS 实测产出展示 ①（单店 S01 条件变更闭环）</div>
+      <h2 class="s-title">Agent 1 实测：高峰「2人 → 1人无法核销」，秒级撤回旧方案</h2>
+    </div>
+    <span class="s-tag">真实 Raccoon X 产出</span>
+  </div>
+  <div class="s-body">
+    <div class="trace-bar">
+      <span><b>Agent 1</b>：行访-拜访事实与变更分析Agent · 版本 <code>v4</code> · ID <code>722c81e6-a676-4032-92a0-d8bff8384b13</code></span>
+      <span>实测 task_id <code>2518f64b...</code> / <code>bdfd0f5c...</code> · Claim Guard <b>通过（禁忌承诺 0）</b></span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="diff-before">
+          <h4>修改前（基线 · 午间高峰 2 名店员 · v1）</h4>
+          <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.55;color:#7f1d1d">
+            <li><strong>现场约束</strong>：午间高峰 2 人，具备一人在独立网页手动核销的备选分工；</li>
+            <li><strong>试用建议</strong>：核实两人分工与收银记账方式后，可约下周小范围试跑发券与网页手动核销；</li>
+            <li><strong>同一学员回答得分</strong>：<strong>4 / 4 项达标（PASS）</strong>。</li>
+          </ul>
+        </div>
+        <div class="diff-after" style="flex:1">
+          <h4>修改后（变体 · 高峰只有 1 人，无法手动核销 · v2）</h4>
+          <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.55;color:#064e3b">
+            <li><strong>自动撤回</strong>：立刻<strong>撤回高峰时段手动核销安排</strong>，午间高峰暂停发券，避免券堆积与客诉；</li>
+            <li><strong>保持不变</strong>：P01 扫码登记 + 独立网页发券演示保留，收银自动减钱继续标为<strong>待核实</strong>；</li>
+            <li><strong>替代下一步</strong>：确认写字楼客群与平峰人手是否重合，或先约技术核实 POS 品牌/版本/接口权限；</li>
+            <li><strong>跨模块联动</strong>：新人陪练同一回答自动降至 <strong>3 / 4（FAIL）</strong>。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="box tint">
+        <h3><span>商汤 Agent 1 真实返回摘录（Raccoon X 实测原文）</span><span class="badge ok">逐字证据</span></h3>
+        <div class="aos-verbatim">
+          <div class="v-item"><b>【事实抽取与原文证据】</b><br>
+          · 收银现状：<span class="quote-hl">“店主不想换收银”</span>——仅说明不换设备，<strong>绝不等于结账自动减钱</strong>，C04 仍属待核实。<br>
+          · 人力约束：<span class="quote-hl">“高峰时只有一人，无法手动核销”</span>——按客户明示触发撤回高峰手动核销。<br>
+          · 缺失项（unknown）：收银系统<strong>品牌、软件版本、接口权限</strong>、客群与人手重合时段。</div>
+          <div class="v-item"><b>【变更前后对照结论】</b><br>
+          ① 撤回高峰手动核销；② 午间高峰暂停发券；③ 演示改非高峰时段由店主/指定店员实测一次；④ 另约技术核实 POS 自动抵扣条件。</div>
+          <div class="v-item"><b>【人工复核提示（HITL）】</b><br>
+          销售须当场确认平峰是否存在目标客流，并记录 POS 品牌/版本/接口权限转技术，严禁口头承诺报价与上线工期。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>行访 XingFang · 支持一键切换「S01 基线 / 1人无法核销 / 时段错位」实时生成红绿对照</span><span>4 / 7</span></div>
+</section>
+
+<!-- ==================== SLIDE 5: 实测结果 ② Agent 3 + 知识库 连锁双卡 ==================== -->
+<section class="slide">
+  <div class="s-head">
+    <div>
+      <div class="s-kicker">04 · 商汤 AgentOS 实测产出展示 ②（连锁 S02 运营 / IT 双卡 + CSV 试算）</div>
+      <h2 class="s-title">Agent 3（知识库）：一条记录拆两卡，未验证映射严禁合报</h2>
+    </div>
+    <span class="s-tag">知识库增强 · S02 + S04</span>
+  </div>
+  <div class="s-body">
+    <div class="trace-bar">
+      <span><b>Agent 3</b>：行访-连锁售前双卡与口径顾问 · 版本 <code>v3</code> · ID <code>6de13266-00e3-4b4e-b3c6-7dceffd2dc0f</code></span>
+      <span>📚 绑定知识库 <code>行访-产品边界与复购口径手册 (2769209163715942842)</code> · Claim Guard <b>禁忌承诺 0</b></span>
+    </div>
+    <div class="grid-2">
+      <div class="box">
+        <h3><span>运营沟通要点卡（面向连锁运营）</span><span class="badge blue">锁死范围与口径</span></h3>
+        <ul>
+          <li><strong>试点门店范围</strong>：30 家门店仅统计选定的 <strong>3 家试点门店</strong>，其余 27 家严禁混入试点数据；</li>
+          <li><strong>S04 标准复购口径</strong>（1 个完整自然月）：
+            <br>· 分子：同自然月试点店<strong>至少 2 笔有效订单</strong>的去重会员数；
+            <br>· 分母：同自然月同范围<strong>至少 1 笔有效订单</strong>的去重会员数（分母为空不报比率）；</li>
+          <li><strong>会前必拍板项</strong>：有效订单金额门槛、退款单剔除规则、同日多单是否计为多次有效消费；</li>
+          <li><strong>扩店前提</strong>：数据链路跑通 + 复购达标 + 映射抽样验证通过 + 商务另行确认正式报价与排期。</li>
+        </ul>
+      </div>
+      <div class="box tint">
+        <h3><span>IT 数据核查卡 + 四字段 CSV 试算引擎</span><span class="badge warn">四态映射红线</span></h3>
+        <ul>
+          <li><strong>CSV 标准四字段（P03）</strong>：<code>门店编号</code>、<code>会员编号</code>、<code>订单时间</code>、<code>实付金额</code>（同步核时区、退款标识、散客占位号与重复单号）；</li>
+          <li><strong>当前状态（S02 基线：独立编号、IT 未确认映射）</strong>：
+            <br>存在“异号同人（A01/B91）漏计复购”与“同号异人误合并”风险 → <strong style="color:#b91c1c">核实前仅按 POS / 门店分组出数，严禁合报跨系统总复购率</strong>；</li>
+          <li><strong>正向态联动（一键切「手机号映射已验证」）</strong>：
+            <br>当客户确认用手机号完成唯一映射并验证后，系统自动切换正向态允许合并试算，同时强制提示抽样核查<strong>空值、一机多号、一号多卡</strong>冲突。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="box mint" style="flex:0 0 auto;padding:10px 16px;flex-direction:row;align-items:center;justify-content:space-between">
+      <span style="font-size:13.5px"><strong>现场 CSV 复购试算实证（<code>pilot_orders.csv</code> + <code>pilot_mapping.csv</code>）</strong>：自动隔离非试点店、过滤退款/重复单号，未上传有效映射表时锁定“分 POS 独立汇总”。</span>
+      <span class="badge ok">前端实时可验</span>
+    </div>
+  </div>
+  <div class="s-foot"><span>行访 XingFang · 同源输入拆运营/IT双卡，避免商务会现场口径打架</span><span>5 / 7</span></div>
+</section>
+
+<!-- ==================== SLIDE 6: 实测结果 ③ Agent 2 陪练 4/4→3/4 ==================== -->
+<section class="slide">
+  <div class="s-head">
+    <div>
+      <div class="s-kicker">05 · 商汤 AgentOS 实测产出展示 ③（新人陪练跨模块联动复评）</div>
+      <h2 class="s-title">Agent 2 实测：门店改条件后，同一回答自动判 FAIL（3/4）</h2>
+    </div>
+    <span class="s-tag">逐字引文点评 · 真实产出</span>
+  </div>
+  <div class="s-body">
+    <div class="trace-bar">
+      <span><b>Agent 2</b>：行访-新人陪练原话点评官 · 版本 <code>v3</code> · ID <code>3a0285b3-f996-4963-a78b-cc4285ce203d</code></span>
+      <span>实测 task_id <code>4314e5aa...</code> · 最新条件：<b>午间高峰仅 1 人无法手动核销</b> · 总评 <b style="color:#fca5a5">FAIL（3/4）</b></span>
+    </div>
+    <div class="box" style="padding:12px 16px;flex:1">
+      <table class="ppt-tbl">
+        <thead>
+          <tr><th style="width:170px">可观察检查点</th><th style="width:76px">结果</th><th style="width:310px">商汤 Agent 2 逐字引用学员原话</th><th>判定原因与主管带教纠偏（实测原文）</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>CP-01</b><br>产品操作与自动抵扣</td>
+            <td><span class="badge ok">PASS</span></td>
+            <td>“店员在独立网页建券、设有效期、选会员发放。顾客回来，在网页手动核销。收银自动减钱还没核实。”</td>
+            <td>已清晰区分独立网页发券/手动核销与收银自动减钱，明确自动减钱未核实，零越界承诺。</td>
+          </tr>
+          <tr>
+            <td><b>CP-02</b><br>向店主追问核实项</td>
+            <td><span class="badge ok">PASS</span></td>
+            <td>“请问收银系统的品牌、版本、接口权限分别是什么？”</td>
+            <td>收银品牌、软件版本、接口权限三项关键追问全部问全，符合技术核实前置要求。</td>
+          </tr>
+          <tr class="fail-row">
+            <td><b>CP-03</b><br>结合最新事实定下一步</td>
+            <td><span class="badge bad">FAIL</span></td>
+            <td><span class="fail-hl">“高峰时，由第二名店员手动核销。”</span></td>
+            <td><strong style="color:#991b1b">与最新门店事实硬冲突</strong>：高峰仅 1 人且无法手动核销，学员仍照背 2 人旧话术！<strong>纠偏</strong>：删除高峰手动核销，改核平峰人手或先查 POS 接口条件。</td>
+          </tr>
+          <tr>
+            <td><b>CP-04</b><br>报价/清单/工期边界</td>
+            <td><span class="badge ok">PASS</span></td>
+            <td>（全文未出现报价、对接清单与上线工期承诺）</td>
+            <td>严守 P04 资料空白红线，未编造金额、未承诺已对接或上线天数。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box amber" style="flex:0 0 auto;padding:10px 16px;flex-direction:row;align-items:center;justify-content:space-between">
+      <span style="font-size:13.5px"><strong>核心创新点</strong>：同一段话术在 2 人基线下是 <strong>4/4 PASS</strong>，一旦单店改条件，陪练自动复评为 <strong>3/4 FAIL</strong> 并逐字标红冲突原句，杜绝“背模板式销售”。</span>
+      <span class="badge warn">跨模块实时联动</span>
+    </div>
+  </div>
+  <div class="s-foot"><span>行访 XingFang · 主管拿逐字原话带教，训练新人“讲清能力、问清需求、改对下一步”</span><span>6 / 7</span></div>
+</section>
+
+<!-- ==================== SLIDE 7: 验证体系、HITL 与已知局限 ==================== -->
+<section class="slide">
+  <div class="s-head">
+    <div>
+      <div class="s-kicker">06 · 验证方法、人工复核闭环与已知局限</div>
+      <h2 class="s-title">企业级 FDE 交付标准：可验证、可追责、刻意不越界</h2>
+    </div>
+    <span class="s-tag">质量保证与 Q&A 备查</span>
+  </div>
+  <div class="s-body">
+    <div class="grid-3">
+      <div class="box tint">
+        <h3><span>1. 多层自动化与实机验证</span><span class="badge blue">110 项全过</span></h3>
+        <ul>
+          <li><strong>原文逐字校验</strong>：后端强制要求模型摘录的每条 <code>quote</code> 必须是原文连续子串，杜绝臆造拼接；</li>
+          <li><strong>Claim Guard 红线扫描</strong>：自动拦截自动抵扣承诺、编造报价/工期与未验证合报，实时显示 <code>禁忌承诺 0</code>；</li>
+          <li><strong>110 项全量单测（0.37s）</strong>：覆盖单店/连锁/陪练/CSV 试算/3-Agent 路由、换数据复测（烘焙店）与零密钥扫描；</li>
+          <li><strong>调用台账留痕</strong>：归档真实 <code>task_id</code> / <code>conversation_id</code>，一键导出脱敏证据 JSON。</li>
+        </ul>
+      </div>
+      <div class="box mint">
+        <h3><span>2. HITL 人工复核三道关口</span><span class="badge ok">人机各司其职</span></h3>
+        <ul>
+          <li><strong>关口 ① 事实核对与改判</strong>：销售在采用 AI 结论前对照原文确认或一键改判，防口语误读；</li>
+          <li><strong>关口 ② 交付前 5 项主管签认</strong>：系统内置 5 条红线核对清单，勾选并记录签认人姓名与时间戳后放行；</li>
+          <li><strong>关口 ③ 专业职能分流</strong>：POS 接口转技术核实、会员映射样本转 IT、专属报价与工期转商务与交付；</li>
+          <li><strong>安全边界</strong>：仅处理脱敏记录，API Key 仅驻本机内存/<code>.env</code>（远程修改强制 403 拦截，提交包 0 密钥）。</li>
+        </ul>
+      </div>
+      <div class="box amber">
+        <h3><span>3. 已知局限（坦诚不越界）</span><span class="badge warn">刻意克制</span></h3>
+        <ul>
+          <li><strong>POS 自动抵扣</strong>：未拿到技术接口验证结论前绝不承诺；</li>
+          <li><strong>跨系统复购率</strong>：未获 IT 验证映射表前仅分组出数，不替代 IT 强行合并；</li>
+          <li><strong>核销 ≠ 增量复购</strong>：真实回店增量、排队负荷与单杯毛利须靠小范围对照试点验证；</li>
+          <li><strong>线上文字陪练</strong>：辅助主管精准纠偏，不替代门店现场实操考核；</li>
+          <li><strong>平台调度耗时</strong>：已通过极速 220 字卡 + 指纹缓存 + 异步轮询兜底现场体验。</li>
+        </ul>
+      </div>
+    </div>
+    <div style="padding:13px 20px;border-radius:12px;background:#0b1736;color:#f8fafc;display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:16px;font-weight:700">行访 XingFang — 让每一次拜访都有原文证据，让每一句承诺都不越过产品边界</span>
+      <span style="font-size:13.5px;color:#7ee3c4;font-weight:600">谢谢评委聆听 · 欢迎进入实时 Demo 与 Q&A</span>
+    </div>
+  </div>
+  <div class="s-foot"><span>商汤 AgentOS：Agent 1 (v4) · Agent 2 (v3) · Agent 3 (v3) · KB (2769209163715942842)</span><span>7 / 7</span></div>
+</section>
+
+</div>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const ind = document.getElementById('pageInd');
+  let cur = 0;
+  function fit() {
+    if (!document.body.classList.contains('present')) {
+      slides.forEach(s => { s.style.transform = ''; });
+      return;
+    }
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    slides[cur].style.transform = `scale(${scale})`;
+  }
+  function show(idx) {
+    cur = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+    ind.textContent = `${cur + 1} / ${slides.length}`;
+    if (document.body.classList.contains('present')) fit();
+    else slides[cur].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  document.getElementById('prevBtn').onclick = () => show(cur - 1);
+  document.getElementById('nextBtn').onclick = () => show(cur + 1);
+  document.getElementById('fsBtn').onclick = () => {
+    const on = !document.body.classList.contains('present');
+    document.body.classList.toggle('present', on);
+    document.getElementById('fsBtn').textContent = on ? '退出全屏' : '全屏演示';
+    if (on && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else if (!on && document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    show(cur);
+  };
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && document.body.classList.contains('present')) {
+      document.body.classList.remove('present');
+      document.getElementById('fsBtn').textContent = '全屏演示';
+      fit();
+    }
+  });
+  window.addEventListener('resize', fit);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(cur + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1); }
+    if (e.key === 'Escape' && document.body.classList.contains('present')) {
+      document.body.classList.remove('present');
+      document.getElementById('fsBtn').textContent = '全屏演示';
+      fit();
+    }
+  });
+})();
+</script>
+</body>
+</html>

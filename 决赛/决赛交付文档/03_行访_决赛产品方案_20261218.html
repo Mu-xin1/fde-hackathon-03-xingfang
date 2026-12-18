@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>赛题 03｜行访（AgentOS 决赛整合版）产品方案文档</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: #1e293b; background: #ffffff;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 10.5pt; line-height: 1.62;
+  }
+  .doc { max-width: 820px; margin: 0 auto; padding: 12px 6px 28px; }
+  .cover {
+    padding: 20px 24px; border-radius: 12px; margin-bottom: 18px;
+    background: linear-gradient(135deg, #0b1736 0%, #0d3b46 100%); color: #f8fafc;
+  }
+  .cover .kicker { font-size: 9pt; letter-spacing: 1.5px; color: #7ee3c4; font-weight: 600; }
+  .cover h1 { margin: 6px 0 8px; font-size: 20pt; line-height: 1.25; }
+  .cover .sub { font-size: 10.5pt; color: #cbd5e1; margin: 0 0 12px; }
+  .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 8.5pt; }
+  .meta-item { background: rgba(255,255,255,.08); padding: 7px 10px; border-radius: 7px; border: 1px solid rgba(255,255,255,.14); }
+  .meta-item b { display: block; color: #8fb4ff; font-size: 8.5pt; }
+
+  h2 {
+    margin: 18px 0 8px; padding-left: 10px; border-left: 4px solid #087968;
+    font-size: 13pt; color: #0f172a; page-break-after: avoid;
+  }
+  h3 { margin: 12px 0 5px; font-size: 11pt; color: #0f172a; page-break-after: avoid; }
+  p { margin: 5px 0 8px; }
+  ul, ol { margin: 4px 0 8px; padding-left: 20px; }
+  li { margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.5pt; }
+  th { background: #f1f5f9; color: #0f172a; text-align: left; padding: 7px 9px; border: 1px solid #cbd5e1; font-weight: 700; }
+  td { padding: 7px 9px; border: 1px solid #cbd5e1; vertical-align: top; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9pt; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; color: #0f172a; }
+  .callout {
+    padding: 10px 14px; border-radius: 8px; margin: 8px 0 12px;
+    background: #f0fdfa; border: 1px solid #99e2d0; border-left: 4px solid #087968;
+  }
+  .warn {
+    padding: 10px 14px; border-radius: 8px; margin: 8px 0 12px;
+    background: #fffbeb; border: 1px solid #fcd34d; border-left: 4px solid #d97706;
+  }
+  .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 12px; }
+  .diff-before { background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #dc2626; border-radius: 8px; padding: 10px 12px; }
+  .diff-after { background: #ecfdf5; border: 1px solid #a7f3d0; border-left: 4px solid #059669; border-radius: 8px; padding: 10px 12px; }
+  .diff-grid h4 { margin: 0 0 5px; font-size: 10pt; }
+  .flow-bar {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0 12px;
+  }
+  .flow-step { border-radius: 8px; padding: 8px 9px; font-size: 9pt; line-height: 1.4; }
+  .flow-step.ext { background: #f8fafc; border: 1.5px dashed #94a3b8; }
+  .flow-step.ai { background: #eff6ff; border: 1.5px solid #3b82f6; }
+  .flow-step.hu { background: #1d4ed8; color: #ffffff; border: 1.5px solid #1d4ed8; }
+  .flow-step b { display: block; font-size: 8.5pt; margin-bottom: 3px; opacity: .9; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<header class="cover">
+  <div class="kicker">2026 小浣熊杯 FDE 黑客松大赛 · 决赛团队产品方案</div>
+  <h1>行访（XingFang）· 门店拜访与连锁售前助手</h1>
+  <p class="sub">商汤小浣熊 AgentOS 三专职智能体 × 知识库 × 确定性工作流护栏 × 人工复核闭环（版本 v4.1-finals-agentos-3agents）</p>
+  <div class="meta-grid">
+    <div class="meta-item"><b>赛题与知识库</b>赛题 03 · KB 276920916...</div>
+    <div class="meta-item"><b>Agent 1（单店/变更）</b>722c81e6-...（v4）</div>
+    <div class="meta-item"><b>Agent 2（新人陪练）</b>3a0285b3-...（v3）</div>
+    <div class="meta-item"><b>Agent 3（连锁双卡）</b>6de13266-...（v3）</div>
+  </div>
+</header>
+
+<h2>一、目标用户与核心业务问题</h2>
+<p>门店经营 SaaS 服务商同时面对单店老板与连锁总部。同一份标准产品 PPT 无法应对迥异的现场诉求，销售在一线最常踩的坑是<b>“把客户愿望当成产品承诺”</b>与<b>“忽略现场执行约束”</b>。行访不是通用文案生成器，而是<b>“销售承诺的边界检查器 + 可执行下一步设计器”</b>。</p>
+
+<table>
+  <thead><tr><th style="width:16%">目标用户</th><th style="width:26%">真实场景与难点</th><th style="width:32%">行访解决什么问题</th><th style="width:26%">业务交付目标</th></tr></thead>
+  <tbody>
+    <tr><td><b>地推销售</b></td><td>单店老板只给 3 分钟，追问“不用换收银机会不会自动减钱”，且高峰人手紧张</td><td>按「产品证实 × 客户想要 × 现场做得到」生成 3 分钟演示步骤、自动减钱澄清话术与核实清单；条件变化时立刻撤回不可行安排</td><td>不越权承诺，争取一次做得到的小范围试用或明确技术核实</td></tr>
+    <tr><td><b>大客户销售（KA）</b></td><td>连锁总部运营和 IT 同场开会，30 家店选 3 家试点，两套 POS 会员编号独立</td><td>同一条总部记录拆出「运营卡」与「IT 卡」，锁死自然月试点范围分子/分母口径，未验证映射前严禁合报跨系统总复购率</td><td>推动运营定指标与扩店依据、IT 给四字段脱敏样本与映射核查</td></tr>
+    <tr><td><b>销售主管与新人</b></td><td>晨会模拟拜访，主观凭感觉点评，新人只会背话术不会随条件改判断</td><td>按 4 个可观察检查点逐字引用学员原话评分；门店条件变化后对同一段回答自动复评（4/4→3/4）</td><td>让主管拿原话带教，训练新人“讲清能力、问清需求、改对下一步”</td></tr>
+  </tbody>
+</table>
+
+<h2>二、工作流编排与人机工作区分（团队整合架构）</h2>
+<p>决赛在 2 小时内整合了小组成员初赛成果：以 <b>行访 Python 后端状态机编排器 + 规则护栏引擎</b> 为底座，按业务场景分流路由至 <b>商汤小浣熊 AgentOS 三专职智能体 + 平台知识库（P01–P04/S04）</b>，并融合了<b>MCT 人机分工弹窗、顶部状态胶囊、红绿高亮前后对照、底部资料边界核对表、交付前 5 项人工复核签认</b>与<b>异步任务轮询 + 调用台账归档</b>。</p>
+
+<div class="flow-bar">
+  <div class="flow-step ext"><b>① 外部与知识库输入</b>Raccoon X 知识库（P01–P04 / S04）+ 拜访原话 / CSV 样本</div>
+  <div class="flow-step ai"><b>② Agent 1（单店/变更）</b>抽事实摘逐字原话、核三态边界、输出红绿前后变更分析</div>
+  <div class="flow-step ai"><b>③ Agent 3（连锁双卡）</b>挂载知识库将 S02 拆为运营卡与 IT 核查卡，锁死未验证禁合报</div>
+  <div class="flow-step ai"><b>④ Agent 2（陪练闭环）</b>随单店条件变更自动复评同一学员回答（4/4→3/4 逐字引文）</div>
+  <div class="flow-step hu"><b>⑤ 护栏与人工 HITL</b>逐字校验 + Claim Guard 禁忌 0 + 主管 5 项红线签认放行</div>
+</div>
+
+<ul>
+  <li><b>AI / 商汤 AgentOS 承担的工作</b>：三大专职智能体分别负责开放口语语义理解、逐字证据摘录、单店条件变更归因、连锁运营/IT 双卡拆分与 4 检查点陪练复评。</li>
+  <li><b>本地护栏 + 人工（HITL）承担的工作</b>：代码状态机与 Claim Guard 死锁零越权承诺（绝不把高风险合规完全托付给概率模型）；销售与主管在三道人工关口核对事实并改判、完成 5 项红线签认、对接商务/技术/IT 核实。</li>
+</ul>
+
+<h2>三、商汤小浣熊 AgentOS 三专职智能体与知识库接入</h2>
+<p>系统后端（<code>core/agentos_client.py</code>）默认直连商汤平台（绕过本机代理防缓冲），通过 SSE 流式接口 <code>POST https://180.184.249.160/agent-service/v1/agents/{agent_id}/chat-messages</code> 与前端 <code>/api/agentos/jobs</code> 异步轮询 / <code>/api/agentos/stream</code> 实时透传调用阶段（<code>accepted</code> → 推理与交付校验 → <code>message_end</code> 即刻返回），并在顶部胶囊、结果面板与 <b><code>📋 调用台账</code></b> 实时展示智能体编号、发布版本、知识库绑定、Task ID、耗时、本地禁忌承诺扫描结果（Claim Guard），支持一键导出脱敏实测证据 JSON。</p>
+
+<table>
+  <thead><tr><th style="width:22%">智能体名称</th><th style="width:30%">编号（UUID）与发布版本</th><th style="width:21%">模型与知识库</th><th style="width:27%">承担的核心业务任务</th></tr></thead>
+  <tbody>
+    <tr><td><b>行访-拜访事实与变更分析Agent</b></td><td><code>722c81e6-a676-4032-92a0-d8bff8384b13</code><br>发布版本：<b>v4</b>（后端服务 API 服务中）</td><td>DeepSeek V4.1 Flash<br>严谨精确（T=0.2）· 极速卡</td><td>单店原话事实抽取、逐字证据摘录、改条件（2人→1人）变更影响分析、待人工复核清单</td></tr>
+    <tr><td><b>行访-新人陪练原话点评官</b></td><td><code>3a0285b3-f996-4963-a78b-cc4285ce203d</code><br>发布版本：<b>v3</b>（后端服务 API 服务中）</td><td>DeepSeek V4.1 Flash<br>严谨精确（T=0.2）· 极速卡</td><td>结合最新门店事实与产品边界，按 4 检查点逐字引用学员原话评分，条件变化自动复评（4/4→3/4）</td></tr>
+    <tr><td><b>行访-连锁售前双卡与口径顾问</b></td><td><code>6de13266-00e3-4b4e-b3c6-7dceffd2dc0f</code><br>发布版本：<b>v3</b>（后端服务 API 服务中）</td><td>DeepSeek V4.1 Flash<br>📚 知识库 <code>2769209163715942842</code></td><td>将同一条 S02 连锁总部记录拆为「运营沟通卡」与「IT 核查卡」，严守 S04 口径与未验证映射禁合报红线</td></tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h2>四、完整业务案例：单店 3 分钟拜访、条件变更联动与连锁双卡</h2>
+
+<h3>4.1 单店 3 分钟拜访演示与条件变化调整（S01 + S03）</h3>
+<ol>
+  <li><b>0:00–0:30 开场必问</b>：问清想让哪批客人（写字楼白领）何时回来、该时段谁能腾手在独立网页核销。</li>
+  <li><b>0:30–2:10 演示已证实能力（P01/P02）</b>：顾客扫码登记会员 → 店员在独立网页建券、设有效期、选会员发放 → 顾客回店在网页手动核销；明确澄清<b>“收银机可保留，但结账自动减钱目前未验证，须核对品牌、软件版本、接口权限”</b>。</li>
+  <li><b>2:10–3:00 约定可执行下一步</b>：午间高峰 2 人时，先确认两人分工与收银记账方式，再约小范围试用（单品/小批熟客/操作人/复盘日）。</li>
+</ol>
+
+<div class="diff-grid">
+  <div class="diff-before">
+    <h4>修改前（基线：午间高峰 2 人 · 版本 v1）</h4>
+    <ul>
+      <li><b>试用建议</b>：核实两人分工与记账方式后，可约下周小范围试跑发券与网页手动核销。</li>
+      <li><b>同一学员回答复评</b>：<b>4 / 4 项达标</b>（讲清自动减钱未核实、问全品牌/版本/接口、下一步匹配 2 人分工、无越权报价工期）。</li>
+    </ul>
+  </div>
+  <div class="diff-after">
+    <h4>修改后（变更：高峰 1 人且无法手动核销 · 版本 v2）</h4>
+    <ul>
+      <li><b>试用建议立刻调整</b>：<b>撤回高峰手动核销安排</b>；若写字楼客人仅午间来而店员下午才有空，则暂停发券、改约 POS 技术核实。</li>
+      <li><b>同一学员回答自动复评</b>：降至 <b>3 / 4（需重练）</b>，Agent 2 与本地规则同步揪出冲突原句<code>“高峰时，由第二名店员手动核销。”</code></li>
+    </ul>
+  </div>
+</div>
+
+<h3>4.2 连锁售前会：一条记录拆运营卡与 IT 卡（S02 + P03 + S04）</h3>
+<table>
+  <thead><tr><th style="width:18%">卡片类型</th><th style="width:82%">核心边界与可执行要点</th></tr></thead>
+  <tbody>
+    <tr><td><b>运营沟通要点卡</b></td><td><b>试点范围</b>：30 家店仅统计选定的 3 家试点店，其余门店绝不混入；<b>周期</b>：1 个完整自然月；<b>复购指标</b>：分子为同月试点店至少 2 笔有效订单的去重会员数，分母为同月同范围至少 1 笔有效订单的去重会员数（分母为空不报比率）；会前确认有效订单门槛、退款与同日两单口径；<b>扩店依据</b>：数据链路跑通 + 复购达约定目标 + 映射验证通过 + 商务另行确认报价工期。</td></tr>
+    <tr><td><b>IT 数据与跨系统核查卡</b></td><td><b>CSV 四字段</b>：门店编号、会员编号、订单时间、实付金额（另核时区、退款表达、散客标识、重复单号）；<b>会员匹配边界</b>：两套 POS 独立编号可能存在“异号同人（A01/B91）漏计复购”或“同号异人误合并”；<b>映射未验证前只能按 POS/门店分组出数，严禁合报跨系统总复购率</b>；当客户已提供经验证的手机号映射时，系统自动切换正向态并提示抽样核查空值与一对多冲突。</td></tr>
+  </tbody>
+</table>
+
+<h2>五、结果验证方法、人工复核环节与已知局限</h2>
+
+<h3>5.1 多层结果验证方法</h3>
+<ul>
+  <li><b>原文逐字校验（Grounding）</b>：后端 <code>core/advisor.py</code> 强制校验模型输出的每条 <code>quote</code> 必须是客户/学员原话的连续子串（2–90 字），禁止改写拼接或臆造数字。</li>
+  <li><b>禁忌承诺红线扫描（Claim Guard）</b>：对 AgentOS 返回正文执行正则护栏检测（POS 自动抵扣承诺、编造报价、编造上线工期、未验证跨系统合报），页面实时展示 <code>禁忌承诺 0</code>。</li>
+  <li><b>自动化与实机复测</b>：保留 <b>110 项单元测试</b>（含 99 项核心业务与换数据复测 + 11 项商汤 AgentOS 三智能体路由、极速现场模式与指纹缓存、知识库元数据、SSE 早退、版本号规范与 Claim Guard 单测），全部通过（0.33s）；三智能体与知识库均已在 Raccoon X 平台发布上线并开启后端服务 API。</li>
+</ul>
+
+<div class="callout">
+  <b>必须由人工复核的环节（HITL 三道关口）：</b>
+  ① <b>事实确认关口</b>：销售在采纳 AI 建议前须对照原文确认或一键改判（防止模型把“靠人点就算了”误认成毛利顾虑）；
+  ② <b>交付前 5 项签认</b>：系统内置 5 条红线核对清单，由销售或主管勾选并留存签认人及时间戳；
+  ③ <b>专业职能核实</b>：技术核实 POS 品牌/版本/接口权限；IT 核对导出字段与脱敏会员映射样本；商务与交付确认专属报价和上线工期。
+</div>
+
+<div class="warn">
+  <b>已知局限（刻意不越界承诺）：</b>
+  1) POS 结账自动抵扣在未拿到技术验证结论前绝不承诺；
+  2) 跨系统映射未验证前仅分组统计，无法替代 IT 提供跨系统总复购率；
+  3) 优惠券核销次数不等于增量销售，真实回店增量、排队负担与单杯毛利须通过门店对照试点验证；
+  4) 文字陪练点评辅助主管聚焦问题，不能替代门店现场实操考核；
+  5) 本工具仅处理脱敏/模拟业务记录，不直接对接门店生产收银数据库或保存明文密钥。
+</div>
+
+</div>
+</body>
+</html>
