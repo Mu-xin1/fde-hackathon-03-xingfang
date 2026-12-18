@@ -4,6 +4,7 @@
 
 ## 目录结构
 
+- `决赛/`（**团队协作开发主目录**）：决赛整合版完整可运行应用（商汤小浣熊 AgentOS 双智能体实时 SSE 流式透传、前端进度/报错面板、后端结果缓存恢复、Claim Guard 禁忌承诺扫描、红绿前后对照、资料边界表与 HITL 人工签认、107 项自动化单元测试）。详见 [`决赛/README.md`](./决赛/README.md)。
 - `01_原题材料/`：官方 03 题题目说明（`03_SaaS销售_门店拜访与连锁售前助手.md`）、公开样例（`public.json`）及赛题/评分截图
 - `02_初赛正式提交/`：初赛正式交付的完整源码（`行访/`，含核心引擎、测试、数据、生成成果与离线体验页）、产品方案 PDF 及在线体验地址
 - `03_决赛文件/`：
@@ -12,3 +13,18 @@
   - `03_行访_决赛准备_20261218/`：业务拆解与现场重做手册、原八分钟讲稿
   - `03_行访_决赛结论_20261216/`：初赛审查结论与 2 页上场速记卡
   - `03_行访_决赛执行包_20261217/`：决赛执行清单、总纲、AgentOS 搭建规格与决赛版讲稿
+
+## 决赛协作快速开始
+
+```bash
+git clone -b 决赛 git@github.com:Mu-xin1/fde-hackathon-03-xingfang.git
+cd fde-hackathon-03-xingfang/决赛
+cp .env.example .env   # 填入自己的 AGENTOS_VISIT_API_KEY / AGENTOS_COACH_API_KEY（.env 已忽略，切勿提交）
+python3 -B server.py --host 0.0.0.0 --port 8765 --share --open
+```
+
+运行测试：
+
+```bash
+cd 决赛 && python3 -m unittest discover -s tests -q
+```
