@@ -177,3 +177,31 @@
 .mct-io-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
 .mct-io-tbl th{background:#f1f5f9;color:#0f172a;padding:6px 8px;border:1px solid #cbd5e1;text-align:left}
 .mct-io-tbl td{padding:6px 8px;border:1px solid #e2e8f0;vertical-align:top;line-height:1.45;color:#334155}
+
+/* 精简演示模式（xf-slim）：首屏聚焦主卡片，收纳次级辅助栏，提升 1280×800 演示密度 */
+.f-btn.subtle{background:#f8fafc;color:#475569;border-color:#dbe4ea;font-weight:500;padding:5px 10px;font-size:12.5px}
+body.xf-slim header .bar{min-height:54px}
+body.xf-slim #upload,
+body.xf-slim #actions,
+body.xf-slim #aiDock,
+body.xf-slim .titleline h1,
+body.xf-slim .titleline .divider,
+body.xf-slim .titleline > #new,
+body.xf-slim #sources,
+body.xf-slim #regen,
+body.xf-slim .ai-ask-row,
+body.xf-slim .todo #schedule{display:none!important}
+body.xf-slim .titleline{margin:10px 0 6px}
+body.xf-slim #customer{padding:4px 24px 4px 10px;font-size:13px}
+body.xf-slim .brief{padding:10px 14px;margin-bottom:8px;gap:10px}
+body.xf-slim .finals-strip{padding:8px 12px;margin:6px 0 8px;gap:6px 10px}
+body.xf-slim .f-btn{padding:5px 10px;font-size:12.5px}
+body.xf-slim .card,
+body.xf-slim .guide{padding:15px}
+body.xf-slim .visit-grid,
+body.xf-slim .stack{gap:12px}
+body.xf-slim .segments{margin:12px 0}
+body.xf-slim .quote{font-size:18px;margin:14px 0 10px;line-height:1.6}
+body.xf-slim .next{margin-top:12px;padding-top:12px}
+body.xf-slim .finals-bottom{margin:10px 0 4px;gap:10px}
+body.xf-slim .fb-card{padding:9px 14px}

@@ -48,7 +48,7 @@ python3 -B server.py --port 8765 --open
 ```
 浏览器自动打开 `http://127.0.0.1:8765/`（macOS 也可直接双击 `启动行访.command`，Windows 双击 `启动行访.bat`）。
 
-### 4. 运行自动化验收测试（109 项）
+### 4. 运行自动化验收测试（110 项）
 ```bash
 python3 -m unittest discover -s tests
 ```
@@ -80,4 +80,4 @@ python3 -m unittest discover -s tests
 - `static/finals.js` & `static/finals.css`：决赛整合前端层（AgentOS 实时追踪面板、一键变体、红绿对照、资料边界与 HITL 签认）
 - `data/public.json` & `data/retest_sample_bakery.json` & `data/pilot_orders.csv` & `data/pilot_mapping.csv`：公开样例与换数据复测集
 - `deliverables/`：由 `python3 generate_deliverables.py` 生成的完整交付输出（含单店基准卡、改条件卡、前后对比记录、连锁运营卡、连锁 IT 卡、新人练习点评、人工复核与已知局限说明）
-- `tests/`：109 项自动化单元测试（覆盖单店/连锁/陪练/CSV 试算/3-Agent 工作流路由、SSE 早退、版本号规范、缓存归档与禁忌承诺扫描）
+- `tests/`：110 项自动化单元测试（覆盖单店/连锁/陪练/CSV 试算/3-Agent 工作流路由、SSE 早退、版本号规范、缓存归档与禁忌承诺扫描）
