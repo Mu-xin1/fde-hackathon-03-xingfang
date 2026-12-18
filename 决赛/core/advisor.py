@@ -481,6 +481,7 @@ def agentos_deep_analyze(payload, data, on_event=None):
             )
         else:
             query = (
+                "【深度详版模式】\n"
                 f"【最新门店事实】{rec_text}\n"
                 f"【产品资料卡】\n{cards_text}\n"
                 f"【店主追问】{prompt_text}\n"
@@ -501,6 +502,7 @@ def agentos_deep_analyze(payload, data, on_event=None):
             )
         else:
             query = (
+                "【深度详版模式】\n"
                 f"【产品资料卡】\n{cards_text}\n"
                 f"【修改前客户原话】{clean(prev_text)}\n"
                 f"【修改后客户原话】{rec_text}\n"
@@ -520,6 +522,7 @@ def agentos_deep_analyze(payload, data, on_event=None):
             )
         else:
             query = (
+                "【深度详版模式】\n"
                 f"【产品资料卡】\n{cards_text}\n"
                 f"【连锁总部原话】{rec_text}\n"
                 f"【复购口径规则】{metric_text}\n"
@@ -539,6 +542,7 @@ def agentos_deep_analyze(payload, data, on_event=None):
             )
         else:
             query = (
+                "【深度详版模式】\n"
                 f"【产品资料卡】\n{cards_text}\n"
                 f"【单店拜访原话】{rec_text}\n"
                 "请严格按常规业务分析模式输出：事实抽取与原文证据、3分钟拜访演示与自动减钱边界话术、可约定的下一步或暂缓建议、必须由人工复核的事项。"

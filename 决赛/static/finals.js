@@ -26,6 +26,7 @@
   let cachedResults = [];
   let activeRun = null;
   let aosMode = 'fast';
+  let slimMode = true;
 
   function esc(v) {
     return ctx ? ctx.esc(v) : String(v ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
@@ -772,10 +773,11 @@
       const guardPill = document.getElementById('aosGuardPill');
       if (guardPill) {
         const cnt = res.claim_guard?.violation_count || 0;
+        const verNum = (c.history?.length || 0) + 1;
         guardPill.className = `f-pill ${cnt === 0 ? 'ok' : 'warn'}`;
-        guardPill.textContent = `禁忌承诺 ${cnt}`;
+        guardPill.textContent = `禁忌承诺 ${cnt} · v${verNum}`;
       }
-      const ver = shortVer(res.trace?.version, slot === 'visit' ? 'v3' : 'v2');
+      const ver = shortVer(res.trace?.version, slot === 'visit' ? 'v4' : 'v3');
       const secText = res.cache_hit ? '缓存秒出' : `${(res.trace.latency_ms / 1000).toFixed(1)}s`;
       ctx.toast(`商汤 AgentOS 调用成功（${ver} · ${res.mode === 'deep' ? '详版' : '极速'} · ${secText}）`);
     } catch (err) {
@@ -831,7 +833,7 @@
 
   function updateTracePill() {
     const pill = document.getElementById('aosTracePill');
-    if (pill) pill.textContent = `📋 调用台账 (${traceTotalCount()})`;
+    if (pill) pill.textContent = `${slimMode ? '📋 台账' : '📋 调用台账'} (${traceTotalCount()})`;
   }
 
   function mount(c, tab) {
@@ -840,60 +842,79 @@
     const footBox = document.getElementById('finalsFoot');
     if (!strip || !c || !c.materials) return;
 
+    document.body.classList.toggle('xf-slim', slimMode);
+
     const st = agentStatus();
     const versionNum = (c.history?.length || 0) + 1;
     const pendingCount = countPending(c);
     const savedRes = lastResultByClient.get(c.key + ':' + tab) || findCachedForTab(tab);
     const guardCount = savedRes?.claim_guard?.violation_count || 0;
 
-    const modeSwitchHTML = `<button type="button" class="f-btn mode-toggle ${aosMode === 'fast' ? 'fast-on' : ''}" id="aosModeToggle" title="点击切换极速现场模式（≤220字，适合3分钟对话）或深度详版">${aosMode === 'fast' ? '⚡ 极速版' : '📄 深度版'}</button>`;
+    const modeSwitchHTML = `<button type="button" class="f-btn subtle mode-toggle ${aosMode === 'fast' ? 'fast-on' : ''}" id="aosModeToggle" title="点击切换极速现场模式（≤220字，适合3分钟对话）或深度详版">${aosMode === 'fast' ? '⚡ 极速版' : '📄 深度版'}</button>`;
+    const slimToggleHTML = `<button type="button" class="f-pill info clickable" id="slimTogglePill" title="点击切换精简演示视图与全量工作台视图">${slimMode ? '✨ 精简视图' : '🧩 全量视图'}</button>`;
     let presetsHTML = '';
     if (tab === 'store') {
-      presetsHTML = `
-        <button type="button" class="f-btn" data-preset="s01Base">📌 S01 基线（2人）</button>
-        <button type="button" class="f-btn hot" data-preset="s01Mutated">⚡ 改条件：1人无法核销</button>
-        <button type="button" class="f-btn" data-preset="s01Mismatch">🔍 反例：时段错位</button>
-        ${modeSwitchHTML}
-        <button type="button" class="f-btn agentos" id="runAosBtn">🤖 调用商汤 Agent 1 ${c.history?.length ? '做变更分析' : '实时分析'}</button>`;
+      presetsHTML = slimMode
+        ? `<button type="button" class="f-btn" data-preset="s01Base">📌 S01 基线</button>
+           <button type="button" class="f-btn hot" data-preset="s01Mutated">⚡ 1人无法核销</button>
+           ${modeSwitchHTML}
+           <button type="button" class="f-btn agentos" id="runAosBtn">🤖 调 Agent 1 ${c.history?.length ? '变更分析' : '分析'}</button>`
+        : `<button type="button" class="f-btn" data-preset="s01Base">📌 S01 基线（2人）</button>
+           <button type="button" class="f-btn hot" data-preset="s01Mutated">⚡ 改条件：1人无法核销</button>
+           <button type="button" class="f-btn subtle" data-preset="s01Mismatch">🔍 反例：时段错位</button>
+           ${modeSwitchHTML}
+           <button type="button" class="f-btn agentos" id="runAosBtn">🤖 调用商汤 Agent 1 ${c.history?.length ? '做变更分析' : '实时分析'}</button>`;
     } else if (tab === 'chain') {
       const chainReady = st.agents?.chain?.configured;
-      presetsHTML = `
-        <button type="button" class="f-btn" data-preset="s02Base">📌 S02 映射未验证</button>
-        <button type="button" class="f-btn" data-preset="s02Verified">✅ 变体：手机号映射已验证</button>
-        ${modeSwitchHTML}
-        <button type="button" class="f-btn agentos" id="runAosBtn">🤖 调用商汤 ${chainReady ? 'Agent 3（知识库）' : 'Agent 3'} 拆双卡</button>`;
+      presetsHTML = slimMode
+        ? `<button type="button" class="f-btn" data-preset="s02Base">📌 未验证映射</button>
+           <button type="button" class="f-btn" data-preset="s02Verified">✅ 手机号已验证</button>
+           ${modeSwitchHTML}
+           <button type="button" class="f-btn agentos" id="runAosBtn">🤖 调 ${chainReady ? 'Agent 3(知识库)' : 'Agent 3'} 拆双卡</button>`
+        : `<button type="button" class="f-btn" data-preset="s02Base">📌 S02 映射未验证</button>
+           <button type="button" class="f-btn" data-preset="s02Verified">✅ 变体：手机号映射已验证</button>
+           ${modeSwitchHTML}
+           <button type="button" class="f-btn agentos" id="runAosBtn">🤖 调用商汤 ${chainReady ? 'Agent 3（知识库）' : 'Agent 3'} 拆双卡</button>`;
     } else if (tab === 'coach') {
-      presetsHTML = `
-        <button type="button" class="f-btn" id="fillTraineeBtn">📝 填入标准学员回答（4/4→3/4）</button>
-        ${modeSwitchHTML}
-        <button type="button" class="f-btn agentos" id="runAosBtn">🤖 调用商汤 Agent 2 原话复评</button>`;
+      presetsHTML = slimMode
+        ? `<button type="button" class="f-btn" id="fillTraineeBtn">📝 填标准回答（4/4→3/4）</button>
+           ${modeSwitchHTML}
+           <button type="button" class="f-btn agentos" id="runAosBtn">🤖 调 Agent 2 复评</button>`
+        : `<button type="button" class="f-btn" id="fillTraineeBtn">📝 填入标准学员回答（4/4→3/4）</button>
+           ${modeSwitchHTML}
+           <button type="button" class="f-btn agentos" id="runAosBtn">🤖 调用商汤 Agent 2 原话复评</button>`;
     }
 
-    const vVer = shortVer(st.agents?.visit?.version, 'v3');
-    const cVer = shortVer(st.agents?.coach?.version, 'v2');
-    const chVer = shortVer(st.agents?.chain?.version, 'v2');
+    const vVer = shortVer(st.agents?.visit?.version, 'v4');
+    const cVer = shortVer(st.agents?.coach?.version, 'v3');
+    const chVer = shortVer(st.agents?.chain?.version, 'v3');
     const cnt = st.online_count || [st.agents?.visit, st.agents?.coach, st.agents?.chain].filter(a => a?.configured).length;
     const aosBadgeText = st.online
-      ? `商汤 AgentOS ${cnt}/3 在线 · ${vVer}/${cVer}/${chVer}`
-      : '商汤 AgentOS 未配 Key（点击连接）';
+      ? (slimMode ? `AgentOS ${cnt}/3 在线` : `商汤 AgentOS ${cnt}/3 在线 · ${vVer}/${cVer}/${chVer}`)
+      : 'AgentOS 未配 Key';
 
     strip.innerHTML = `<div class="finals-strip">
       <div class="finals-pills">
         <button type="button" class="f-pill agent ${st.online ? 'ok' : 'warn'}" id="aosPill">
           <span class="f-dot ${st.online ? 'on' : 'off'}"></span>${esc(aosBadgeText)}
         </button>
-        <button type="button" class="f-pill info clickable" id="aosTracePill">📋 调用台账 (${traceTotalCount()})</button>
-        <span class="f-pill ${guardCount === 0 ? 'ok' : 'warn'}" id="aosGuardPill">禁忌承诺 ${guardCount}</span>
-        <span class="f-pill info">待核实 ${pendingCount} 项</span>
-        <span class="f-pill info">版本 v${versionNum}</span>
+        <button type="button" class="f-pill info clickable" id="aosTracePill">📋 台账 (${traceTotalCount()})</button>
+        <span class="f-pill ${guardCount === 0 ? 'ok' : 'warn'}" id="aosGuardPill">禁忌承诺 ${guardCount} · v${versionNum}</span>
+        ${slimMode ? '' : `<span class="f-pill info">待核实 ${pendingCount} 项</span>`}
+        ${slimToggleHTML}
       </div>
       <div class="finals-presets">${presetsHTML}</div>
     </div>`;
 
     strip.querySelector('#aosPill').onclick = () => openAgentOSModal();
     strip.querySelector('#aosTracePill').onclick = () => openTraceModal();
+    strip.querySelector('#slimTogglePill').onclick = () => {
+      slimMode = !slimMode;
+      mount(c, tab);
+      ctx.toast(slimMode ? '已切至「✨ 精简演示视图」（隐藏次级栏与底部折叠，聚焦 4 分钟核心主线）' : '已切至「🧩 全量视图」（显示全部辅助工具与展开列表）');
+    };
     strip.querySelectorAll('[data-preset]').forEach(btn => {
-      btn.onclick = () => applyPresetText(c, PRESETS[btn.dataset.preset], btn.textContent.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, ''));
+      btn.onclick = () => applyPresetText(c, PRESETS[btn.dataset.preset], btn.textContent.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, ''));
     });
     const fillBtn = strip.querySelector('#fillTraineeBtn');
     if (fillBtn) {
@@ -941,9 +962,12 @@
         { id: 'P04', tag: 'forbid', label: '资料空白 · 禁止承诺', text: cards[3]?.text || '未提供专属报价、已验证 POS 对接清单或上线工期，须转商务/技术/交付。' },
         { id: 'S04', tag: 'ready', label: '复购口径', text: c.payload.metric_rule?.text || '同自然月试点店内至少 2 笔有效订单的去重会员数（分母至少 1 笔）。' },
       ];
+      const hitlSummary = signoff.at
+        ? `交付前人工复核签认（✓ 已由 ${esc(signoff.reviewer)} 放行）`
+        : `交付前人工复核签认（已核 ${signoff.checks.length}/${HITL_ITEMS.length} · 含待核实 ${pendingCount} 项）`;
       footBox.innerHTML = `<div class="finals-bottom">
-        <details class="fb-card" open>
-          <summary>资料边界核对表（P01–P04 / S04 · 生成内容严禁越界）</summary>
+        <details class="fb-card"${slimMode ? '' : ' open'}>
+          <summary>资料边界核对表（P01–P04 / S04 · 5 条红线守护中）</summary>
           <table class="fb-tbl">
             <thead><tr><th style="width:52px">依据</th><th style="width:140px">边界状态</th><th>已证实能力与限制</th></tr></thead>
             <tbody>${boundaryRows.map(r => `<tr>
@@ -953,8 +977,8 @@
             </tr>`).join('')}</tbody>
           </table>
         </details>
-        <details class="fb-card" open>
-          <summary>交付前人工复核签认（HITL 三道关口）</summary>
+        <details class="fb-card"${slimMode ? '' : ' open'}>
+          <summary>${hitlSummary}</summary>
           <div class="hitl-list">${HITL_ITEMS.map((item, idx) => `<label class="hitl-item">
             <input type="checkbox" data-hitl="${idx}" ${signoff.checks.includes(idx) ? 'checked' : ''}>
             <span>${esc(item)}</span>
@@ -989,6 +1013,7 @@
 
   function init(context) {
     ctx = context;
+    document.body.classList.toggle('xf-slim', slimMode);
     const flowBtn = document.getElementById('flowBtn');
     if (flowBtn) flowBtn.onclick = () => openWorkflowModal();
     syncCachedResults().then(() => updateTracePill());

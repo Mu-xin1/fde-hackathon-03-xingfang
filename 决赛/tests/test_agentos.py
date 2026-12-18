@@ -30,6 +30,9 @@ class FakeSSEResponse:
 
 class AgentOSTests(unittest.TestCase):
     def setUp(self):
+        dotenv_patch = mock.patch.object(agentos_client, "_load_dotenv", return_value={})
+        dotenv_patch.start()
+        self.addCleanup(dotenv_patch.stop)
         agentos_client.set_runtime_config({"clear": True})
         data_path = Path(__file__).resolve().parents[1] / "data" / "public.json"
         self.public = json.loads(data_path.read_text(encoding="utf-8"))
@@ -42,9 +45,9 @@ class AgentOSTests(unittest.TestCase):
         st = agentos_client.get_public_status()
         self.assertTrue(st["online"])
         self.assertEqual(st["agents"]["visit"]["agent_id"], "722c81e6-a676-4032-92a0-d8bff8384b13")
-        self.assertEqual(st["agents"]["visit"]["version"], "v3")
+        self.assertEqual(st["agents"]["visit"]["version"], "v4")
         self.assertEqual(st["agents"]["coach"]["agent_id"], "3a0285b3-f996-4963-a78b-cc4285ce203d")
-        self.assertEqual(st["agents"]["coach"]["version"], "v2")
+        self.assertEqual(st["agents"]["coach"]["version"], "v3")
         self.assertNotIn("secret-demo-key-123456", json.dumps(st, ensure_ascii=False))
 
     def test_sse_stream_parsing_and_trace_recording(self):
@@ -68,7 +71,7 @@ class AgentOSTests(unittest.TestCase):
         self.assertIn("撤回高峰手动核销", res["answer"])
         self.assertEqual(res["trace"]["task_id"], "task-888")
         self.assertEqual(res["trace"]["conversation_id"], "conv-001")
-        self.assertEqual(res["trace"]["version"], "v3")
+        self.assertEqual(res["trace"]["version"], "v4")
         self.assertTrue(res["guard"]["passed"])
 
     def test_claim_guard_catches_forbidden_and_allows_negated(self):
@@ -120,7 +123,7 @@ class AgentOSTests(unittest.TestCase):
         with mock.patch("urllib.request.urlopen", return_value=FakeSSEResponse(sse_lines)):
             res = agentos_deep_analyze(payload, {"task": "coach", "answer": "高峰时，由第二名店员手动核销。"})
         self.assertEqual(res["trace"]["agent_id"], "3a0285b3-f996-4963-a78b-cc4285ce203d")
-        self.assertEqual(res["trace"]["version"], "v2")
+        self.assertEqual(res["trace"]["version"], "v3")
         self.assertTrue(res["claim_guard"]["passed"])
         cached = agentos_client.get_cached_results()
         self.assertEqual(len(cached), 1)
@@ -169,7 +172,7 @@ class AgentOSTests(unittest.TestCase):
         )
         with mock.patch("urllib.request.urlopen", return_value=fake_info):
             info = agentos_client.probe_agent("visit")
-        self.assertEqual(info["version"], "v3")
+        self.assertEqual(info["version"], "v4")
         self.assertEqual(info["version_id"], "94e6fd5c-f00f-41cb-9041-8988f2f534a2")
 
     def test_three_agent_status_kb_and_chain_routing(self):
@@ -184,7 +187,7 @@ class AgentOSTests(unittest.TestCase):
         self.assertTrue(st["all_online"])
         self.assertEqual(st["online_count"], 3)
         self.assertEqual(st["agents"]["chain"]["agent_id"], "6de13266-00e3-4b4e-b3c6-7dceffd2dc0f")
-        self.assertEqual(st["agents"]["chain"]["version"], "v2")
+        self.assertEqual(st["agents"]["chain"]["version"], "v3")
         self.assertEqual(st["knowledge_base"]["id"], "2769209163715942842")
         dumped = json.dumps(st, ensure_ascii=False)
         for sec in ("secret-visit-key-111111", "secret-coach-key-222222", "secret-chain-key-333333"):
