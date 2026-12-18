@@ -1,0 +1,5 @@
+此静态版使用 Pyodide 0.27.7 的未修改运行文件（MPL 2.0），内含 Python 标准库与 WebAssembly 运行环境。项目代码与运行库分别提供。
+Pyodide source and license https://github.com/pyodide/pyodide/tree/0.27.7
+Mozilla Public License 2.0 https://www.mozilla.org/MPL/2.0/
+CPython license https://docs.python.org/3/license.html
+本地 Python 服务不依赖 Pyodide。

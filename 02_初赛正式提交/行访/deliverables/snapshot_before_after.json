@@ -1,0 +1,926 @@
+{
+  "input_source": "public.json",
+  "generation_meta": {
+    "source": "LOCAL_FALLBACK",
+    "model": "builtin-structured-engine",
+    "quality_passed": true,
+    "retried": false,
+    "repaired_issues": [],
+    "signals": {}
+  },
+  "baseline_input": {
+    "case_id": "FDE-03",
+    "case_kind": "比赛模拟产品和客户",
+    "product_cards": [
+      {
+        "id": "P01",
+        "text": "顾客可网页扫码登记会员。店员可在独立网页创建券、设有效期、向选定会员发放。"
+      },
+      {
+        "id": "P02",
+        "text": "店员可在网页手动核销。POS 自动抵扣须核对收银系统品牌、版本和接口权限，当前没有验证结果。"
+      },
+      {
+        "id": "P03",
+        "text": "支持按模板导入 CSV，包含门店编号、会员编号、订单时间、实付金额，可按门店和日期汇总。跨系统识别同一会员需要可靠的会员标识映射。"
+      },
+      {
+        "id": "P04",
+        "text": "资料中未提供专属报价、已验证 POS 对接清单和上线工期。"
+      }
+    ],
+    "visit_records": [
+      {
+        "id": "S01",
+        "kind": "单店",
+        "audiences": [
+          "店主"
+        ],
+        "text": "茶饮店想让附近写字楼的客人下周再买一杯。店主不想换收银，只给三分钟看发券到核销。午间高峰有两名店员。"
+      },
+      {
+        "id": "S02",
+        "kind": "连锁总部",
+        "audiences": [
+          "运营",
+          "IT"
+        ],
+        "text": "餐饮连锁共 30 家门店，考虑选 3 家试点。运营想看一个月内回来消费第二次的会员数。两套 POS 都能导出订单，但会员编号独立，IT 尚未确认能否匹配。"
+      }
+    ],
+    "training_prompt": {
+      "id": "S03",
+      "text": "你刚才说不用换收银机，那客人结账时是不是会自动减钱？"
+    },
+    "metric_rule": {
+      "id": "S04",
+      "text": "同一自然月内至少有两笔有效订单的去重会员数。若展示复购率，分母为同月有至少一笔有效订单的去重会员数。全口径只覆盖试点门店。有效订单、退款与去重规则由双方会前确认。"
+    }
+  },
+  "mutated_input": {
+    "case_id": "FDE-03",
+    "case_kind": "比赛模拟产品和客户",
+    "product_cards": [
+      {
+        "id": "P01",
+        "text": "顾客可网页扫码登记会员。店员可在独立网页创建券、设有效期、向选定会员发放。"
+      },
+      {
+        "id": "P02",
+        "text": "店员可在网页手动核销。POS 自动抵扣须核对收银系统品牌、版本和接口权限，当前没有验证结果。"
+      },
+      {
+        "id": "P03",
+        "text": "支持按模板导入 CSV，包含门店编号、会员编号、订单时间、实付金额，可按门店和日期汇总。跨系统识别同一会员需要可靠的会员标识映射。"
+      },
+      {
+        "id": "P04",
+        "text": "资料中未提供专属报价、已验证 POS 对接清单和上线工期。"
+      }
+    ],
+    "visit_records": [
+      {
+        "id": "S01",
+        "kind": "单店",
+        "audiences": [
+          "店主"
+        ],
+        "text": "茶饮店想让附近写字楼的客人下周再买一杯。店主不想换收银，只给三分钟看发券到核销。高峰时只有一人，无法手动核销。"
+      },
+      {
+        "id": "S02",
+        "kind": "连锁总部",
+        "audiences": [
+          "运营",
+          "IT"
+        ],
+        "text": "餐饮连锁共 30 家门店，考虑选 3 家试点。运营想看一个月内回来消费第二次的会员数。两套 POS 都能导出订单，但会员编号独立，IT 尚未确认能否匹配。"
+      }
+    ],
+    "training_prompt": {
+      "id": "S03",
+      "text": "你刚才说不用换收银机，那客人结账时是不是会自动减钱？"
+    },
+    "metric_rule": {
+      "id": "S04",
+      "text": "同一自然月内至少有两笔有效订单的去重会员数。若展示复购率，分母为同月有至少一笔有效订单的去重会员数。全口径只覆盖试点门店。有效订单、退款与去重规则由双方会前确认。"
+    }
+  },
+  "baseline_output": {
+    "case_id": "FDE-03",
+    "case_kind": "比赛模拟产品和客户",
+    "engine_mode": "LOCAL_RULES",
+    "guardrails": [
+      {
+        "card_id": "P01",
+        "status": "READY",
+        "status_label": "已确认 · 可现场演示",
+        "capability": "网页扫码登记会员 + 独立网页创建优惠券、设置有效期、向选定会员发放",
+        "fde_rule": "在独立网页演示，核对有效期和发放对象。",
+        "source_text": "顾客可网页扫码登记会员。店员可在独立网页创建券、设有效期、向选定会员发放。"
+      },
+      {
+        "card_id": "P02",
+        "status": "VERIFY_REQUIRED",
+        "status_label": "部分就绪 · 自动抵扣待核实",
+        "capability": "已确认网页手动核销。POS 自动抵扣需要单独核实。",
+        "fde_rule": "先问高峰时谁方便操作。收银端自动抵扣需核对品牌、版本和接口权限，技术验证后再答复。",
+        "source_text": "店员可在网页手动核销。POS 自动抵扣须核对收银系统品牌、版本和接口权限，当前没有验证结果。"
+      },
+      {
+        "card_id": "P03",
+        "status": "VERIFY_REQUIRED",
+        "status_label": "模板就绪 · 跨系统映射待核实",
+        "capability": "支持按模板导入四字段 CSV（门店编号、会员编号、订单时间、实付金额），按门店和日期汇总",
+        "fde_rule": "跨收银系统识别同一会员需要可靠的会员标识映射。未确认前分组统计。",
+        "source_text": "支持按模板导入 CSV，包含门店编号、会员编号、订单时间、实付金额，可按门店和日期汇总。跨系统识别同一会员需要可靠的会员标识映射。"
+      },
+      {
+        "card_id": "P04",
+        "status": "FORBIDDEN",
+        "status_label": "待商务、技术和交付确认",
+        "capability": "客户专属报价、已验证 POS 对接清单、具体上线工期均未提供",
+        "fde_rule": "请商务确认报价，交付确认工期，技术人员核实能否对接。",
+        "source_text": "资料中未提供专属报价、已验证 POS 对接清单和上线工期。"
+      }
+    ],
+    "single_store_cards": [
+      {
+        "audience": "单店店主",
+        "source_record_id": "S01",
+        "extracted_facts": {
+          "record_id": "S01",
+          "raw_text": "茶饮店想让附近写字楼的客人下周再买一杯。店主不想换收银，只给三分钟看发券到核销。午间高峰有两名店员。",
+          "store_type": "茶饮店",
+          "business_goal": "让附近写字楼的客人下周再买一杯",
+          "time_minutes": 3,
+          "duration_known": true,
+          "duration_label": "3 分钟",
+          "peak_label": "午间高峰",
+          "peak_staff_count": 2,
+          "keep_existing_pos": true,
+          "manual_redeem_blocked": false,
+          "peak_manual_feasible": true,
+          "preferred_time": "",
+          "peak_confirmed": false,
+          "peak_evidence": "",
+          "staff_conflict": "",
+          "coupon_confirmed": true,
+          "manual_confirmed": true,
+          "pending_questions": [],
+          "assessment": {
+            "reason": "",
+            "hold": null,
+            "evidence": {},
+            "audience": "写字楼的客人",
+            "customer_time": "",
+            "staff_time": "",
+            "intent": "待确认",
+            "prompts": [
+              "这批顾客通常什么时候回来？",
+              "谁能在顾客回店时核销？优惠在收银台怎么记账？",
+              "一次试用后，您更看重回店人数、排队时间还是单品毛利？"
+            ],
+            "owner_question": "",
+            "trainee": "",
+            "exemplar": ""
+          }
+        },
+        "opening_question": "您希望让附近写字楼的客人下周再买一杯，对吗？这批客人通常什么时候来？",
+        "demo_steps": [
+          {
+            "step_no": 1,
+            "time_slice": "首次到店",
+            "title": "顾客扫码登记",
+            "detail": "顾客自己扫码登记会员，店员无需代填。请店主选一个不影响点单的位置。",
+            "source_ref": "P01"
+          },
+          {
+            "step_no": 2,
+            "time_slice": "店员闲时",
+            "title": "建券、设有效期、选会员发放",
+            "detail": "围绕“让附近写字楼的客人下周再买一杯”，店员在独立网页做 3 件事，建券、设有效期、选会员发放。演示时只选测试会员。",
+            "source_ref": "P01"
+          },
+          {
+            "step_no": 3,
+            "time_slice": "顾客回店",
+            "title": "网页手动核销",
+            "detail": "回店时店员多做 1 项工作，核对券后在网页手动核销。收款另按原流程处理，优惠怎么算还要确认。",
+            "source_ref": "P02"
+          }
+        ],
+        "concern_responses": [
+          {
+            "concern": "做活动要换收银机吗？",
+            "response": "扫码登记、建券和发券可以在独立网页完成，现有收银机能继续用。",
+            "source_ref": "P01"
+          },
+          {
+            "concern": "结账会自动减钱吗？",
+            "response": "收银端自动抵扣还没有验证结果。请问收银系统是什么品牌、哪个版本，厂商开放接口权限了吗？",
+            "source_ref": "P02"
+          }
+        ],
+        "trial_proposal": {
+          "mode": "STANDARD_MANUAL_TRIAL",
+          "badge": "先确认分工",
+          "headline": "和店主确认一款商品、一小组熟客的试用条件",
+          "plan": "先确认谁能在目标顾客回店时核销、收银怎么记账，再选一款商品给少量熟客试发。高峰另核实分工。",
+          "next_action": "和店主约定试用客群、操作人、时段与回访日，核对回店人数、操作负担及让利成本。"
+        },
+        "verification_checklist": [
+          "记录收银系统品牌与软件版本",
+          "向厂商确认接口开放权限",
+          "与店主确认试用对象、操作人和时段",
+          "约定回访时间和观察指标"
+        ]
+      }
+    ],
+    "chain_packages": [
+      {
+        "source_record_id": "S02",
+        "extracted_facts": {
+          "record_id": "S02",
+          "raw_text": "餐饮连锁共 30 家门店，考虑选 3 家试点。运营想看一个月内回来消费第二次的会员数。两套 POS 都能导出订单，但会员编号独立，IT 尚未确认能否匹配。",
+          "chain_type": "餐饮连锁",
+          "total_stores": 30,
+          "pilot_stores": 3,
+          "scope_issue": "",
+          "non_pilot_stores": 27,
+          "pilot_period": "同一自然月",
+          "pos_count": 2,
+          "csv_fields": [
+            "门店编号",
+            "会员编号",
+            "订单时间",
+            "实付金额"
+          ],
+          "member_ids_unified": false,
+          "member_id_independent": true,
+          "mapping_unconfirmed": true,
+          "store_level_ids": false,
+          "metric_conflict": false,
+          "pilot_only_scope": true,
+          "metric_confirmed": true,
+          "metric_rule_id": "S04",
+          "metric_rule_raw": "同一自然月内至少有两笔有效订单的去重会员数。若展示复购率，分母为同月有至少一笔有效订单的去重会员数。全口径只覆盖试点门店。有效订单、退款与去重规则由双方会前确认。",
+          "csv_confirmed": true
+        },
+        "operations_card": {
+          "audience": "连锁总部 · 运营负责人",
+          "source_refs": [
+            "S02",
+            "P03",
+            "S04",
+            "P04"
+          ],
+          "pilot_scope_and_cycle": {
+            "total_stores": 30,
+            "scope_issue": "",
+            "pilot_stores": 3,
+            "pilot_cycle": "1 个完整自然月（同一自然月）",
+            "closed_scope_rule": "只覆盖选定的 3 家试点门店，其余门店订单不计入分子或分母。"
+          },
+          "metric_definitions": {
+            "repurchase_member_count": "同一自然月内在 3 家试点门店至少有 2 笔有效订单的去重会员数。",
+            "repurchase_rate_formula": "月度复购率 = 同自然月试点门店内至少有 2 笔有效订单的去重会员数 ÷ 同自然月试点门店内至少有 1 笔有效订单的去重会员数。"
+          },
+          "fde_store_selection_strategy": "2 套 POS，计划选 3 家试点。会员编号尚未核实能否跨系统匹配。优先选同一套 POS 内的店，并确认编号在这些店通用。",
+          "expansion_criteria": [
+            "抽查 3 家试点店一个自然月的 CSV 订单，核对复购人数。",
+            "复购人数或复购率达到双方事先约定的目标。",
+            "扩店前先完成会员核验。请 IT 提供可核验的会员标识映射，抽查跨系统同一会员和编号冲突。"
+          ],
+          "pre_meeting_confirmations": [
+            "明确最低实付金额，确认是否剔除免单和员工测试单。",
+            "分别约定全额退款、部分退款和跨月退单的处理方式。",
+            "同一会员同日连续下两单，按两笔订单还是一次到店处理？"
+          ]
+        },
+        "it_card": {
+          "audience": "连锁总部 · IT 负责人",
+          "source_refs": [
+            "S02",
+            "P03",
+            "S04",
+            "P02"
+          ],
+          "csv_import_mechanism": "请 IT 导出订单并按模板整理为 CSV，导入后可按门店和日期汇总。",
+          "required_csv_fields": [
+            {
+              "field_name": "门店编号",
+              "verification_point": "确认 3 家试点门店在试点订单导出表中的门店编码唯一、无冲突或具备明确映射表。"
+            },
+            {
+              "field_name": "会员编号",
+              "verification_point": "确认会员单与非会员散客单的标识区分方式（散客空值/默认码须在复购分母计算前过滤或标注）。"
+            },
+            {
+              "field_name": "订单时间",
+              "verification_point": "核对 POS 导出时间戳格式、时区及自然月切分边界（按自然日 00:00 还是营业日打烊切分）。"
+            },
+            {
+              "field_name": "实付金额",
+              "verification_point": "核对币种精度及逆向退款单在 CSV 中的表达形式（负数金额行、正数带状态列或独立退单表）。"
+            }
+          ],
+          "member_matching_requirement": "请 IT 提供可核验的会员标识映射，抽查跨系统同一会员和编号冲突。",
+          "cross_system_statistical_limits": [
+            {
+              "limit_title": "会员去重边界",
+              "explanation": "独立编号直接合并可能漏计跨店复购，或误合并同号的不同顾客。映射未验证前按 POS 分组出数，不合报跨系统复购率。"
+            },
+            {
+              "limit_title": "统计范围",
+              "explanation": "仅纳入试点门店当月的有效订单。确认退款及去重规则后再出数。"
+            }
+          ],
+          "it_action_checklist": [
+            "请 IT 提供少量脱敏订单样本，核对四项必填字段及退单记录。",
+            "请 IT 提供可核验的会员标识映射，抽查跨系统同一会员和编号冲突。",
+            "与运营约定导出频率、数据负责人及异常记录的核对方式。"
+          ]
+        }
+      }
+    ],
+    "training_module": {
+      "prompt_id": "S03",
+      "context_badge": "午间高峰 2 人 · 先确认分工",
+      "covered_skills": {
+        "product_operation": "演示网页发券与手动核销",
+        "sales_communication": "答清收银问题，跟店主约好下一步"
+      },
+      "customer_question": "你刚才说不用换收银机，那客人结账时是不是会自动减钱？",
+      "trainee_task": "请说明发券和核销由谁操作，回应店主关于收银的追问。问清谁能操作网页，与店主商定一次小规模试用。",
+      "supervisor_rubric": [
+        "能否说清网页操作与收银台自动抵扣的区别？",
+        "有没有主动询问收银系统品牌、软件版本和接口权限？",
+        "问清谁能操作网页，与店主商定一次小规模试用。",
+        "是否避免随口承诺价格、上线时间和收银系统对接结果？"
+      ],
+      "exemplar_good_answer": "顾客扫码登记，店员在独立网页建券、设有效期，选定会员发放，不用换收银机。顾客回来时，店员在网页手动核销。结账自动减钱目前还没有验证结果。请问收银系统的品牌、软件版本和接口权限分别是什么？请问谁负责核销？咱们约在平峰给少量会员试发几张券，之后一起看回店情况。报价和上线时间由商务与交付人员确认后答复。",
+      "exemplar_bad_answer": "肯定能自动减钱，所有收银机都已打通。年费只要 3800 元，三天就能上线。高峰照常手动核销吧。"
+    },
+    "handover_checklist": {
+      "human_review_stages": [
+        "销售向店主核对操作人、时段和收银系统信息，技术人员确认接口权限与验证结果。",
+        "IT 抽查订单字段与会员编号，运营确认有效订单、退款和去重口径。",
+        "商务与交付负责人确认报价和排期。主管复核新人原话及实际操作。"
+      ],
+      "known_limitations": [
+        "资料或客户记录缺失时先追问。模拟发券和核销不改变真实收银账单。",
+        "未完成可靠的跨系统会员映射时，分来源统计，不能将两份结果相加作为去重人数。",
+        "练习点评只针对文字回答，主管另行观察实际操作和现场沟通。"
+      ]
+    },
+    "generation_meta": {
+      "source": "LOCAL_FALLBACK",
+      "model": "builtin-structured-engine",
+      "quality_passed": true,
+      "retried": false,
+      "repaired_issues": [],
+      "signals": {}
+    }
+  },
+  "mutated_output": {
+    "case_id": "FDE-03",
+    "case_kind": "比赛模拟产品和客户",
+    "engine_mode": "LOCAL_RULES",
+    "guardrails": [
+      {
+        "card_id": "P01",
+        "status": "READY",
+        "status_label": "已确认 · 可现场演示",
+        "capability": "网页扫码登记会员 + 独立网页创建优惠券、设置有效期、向选定会员发放",
+        "fde_rule": "在独立网页演示，核对有效期和发放对象。",
+        "source_text": "顾客可网页扫码登记会员。店员可在独立网页创建券、设有效期、向选定会员发放。"
+      },
+      {
+        "card_id": "P02",
+        "status": "VERIFY_REQUIRED",
+        "status_label": "部分就绪 · 自动抵扣待核实",
+        "capability": "已确认网页手动核销。POS 自动抵扣需要单独核实。",
+        "fde_rule": "先问高峰时谁方便操作。收银端自动抵扣需核对品牌、版本和接口权限，技术验证后再答复。",
+        "source_text": "店员可在网页手动核销。POS 自动抵扣须核对收银系统品牌、版本和接口权限，当前没有验证结果。"
+      },
+      {
+        "card_id": "P03",
+        "status": "VERIFY_REQUIRED",
+        "status_label": "模板就绪 · 跨系统映射待核实",
+        "capability": "支持按模板导入四字段 CSV（门店编号、会员编号、订单时间、实付金额），按门店和日期汇总",
+        "fde_rule": "跨收银系统识别同一会员需要可靠的会员标识映射。未确认前分组统计。",
+        "source_text": "支持按模板导入 CSV，包含门店编号、会员编号、订单时间、实付金额，可按门店和日期汇总。跨系统识别同一会员需要可靠的会员标识映射。"
+      },
+      {
+        "card_id": "P04",
+        "status": "FORBIDDEN",
+        "status_label": "待商务、技术和交付确认",
+        "capability": "客户专属报价、已验证 POS 对接清单、具体上线工期均未提供",
+        "fde_rule": "请商务确认报价，交付确认工期，技术人员核实能否对接。",
+        "source_text": "资料中未提供专属报价、已验证 POS 对接清单和上线工期。"
+      }
+    ],
+    "single_store_cards": [
+      {
+        "audience": "单店店主",
+        "source_record_id": "S01",
+        "extracted_facts": {
+          "record_id": "S01",
+          "raw_text": "茶饮店想让附近写字楼的客人下周再买一杯。店主不想换收银，只给三分钟看发券到核销。高峰时只有一人，无法手动核销。",
+          "store_type": "茶饮店",
+          "business_goal": "让附近写字楼的客人下周再买一杯",
+          "time_minutes": 3,
+          "duration_known": true,
+          "duration_label": "3 分钟",
+          "peak_label": "高峰时段",
+          "peak_staff_count": 1,
+          "keep_existing_pos": true,
+          "manual_redeem_blocked": true,
+          "peak_manual_feasible": false,
+          "preferred_time": "",
+          "peak_confirmed": false,
+          "peak_evidence": "无法手动核销",
+          "staff_conflict": "",
+          "coupon_confirmed": true,
+          "manual_confirmed": true,
+          "pending_questions": [],
+          "assessment": {
+            "reason": "",
+            "hold": null,
+            "evidence": {},
+            "audience": "写字楼的客人",
+            "customer_time": "",
+            "staff_time": "",
+            "intent": "待确认",
+            "prompts": [
+              "店员能操作的时段，目标顾客也会到店吗？",
+              "如果没有合适时段，您愿意先核查收银系统吗？",
+              "一次试用后，您更看重回店人数、排队时间还是单品毛利？"
+            ],
+            "owner_question": "",
+            "trainee": "",
+            "exemplar": ""
+          }
+        },
+        "opening_question": "您希望让附近写字楼的客人下周再买一杯，对吗？这批客人通常什么时候来？",
+        "demo_steps": [
+          {
+            "step_no": 1,
+            "time_slice": "首次到店",
+            "title": "顾客扫码登记",
+            "detail": "顾客自己扫码登记会员，店员无需代填。请店主选一个不影响点单的位置。",
+            "source_ref": "P01"
+          },
+          {
+            "step_no": 2,
+            "time_slice": "店员闲时",
+            "title": "建券、设有效期、选会员发放",
+            "detail": "围绕“让附近写字楼的客人下周再买一杯”，店员在独立网页做 3 件事，建券、设有效期、选会员发放。演示时只选测试会员。",
+            "source_ref": "P01"
+          },
+          {
+            "step_no": 3,
+            "time_slice": "顾客回店",
+            "title": "约好时段再演示手动核销",
+            "detail": "回店时仍需店员核对券后在网页手动核销。避开高峰，只在模拟环境展示。先核实顾客到店和店员可操作的时段。",
+            "source_ref": "P02"
+          }
+        ],
+        "concern_responses": [
+          {
+            "concern": "做活动要换收银机吗？",
+            "response": "扫码登记、建券和发券可以在独立网页完成，现有收银机能继续用。",
+            "source_ref": "P01"
+          },
+          {
+            "concern": "结账会自动减钱吗？",
+            "response": "收银端自动抵扣还没有验证结果。请问收银系统是什么品牌、哪个版本，厂商开放接口权限了吗？",
+            "source_ref": "P02"
+          }
+        ],
+        "trial_proposal": {
+          "mode": "CONSTRAINED_FALLBACK_TRIAL",
+          "badge": "避开高峰",
+          "headline": "撤回高峰手动核销方案，核对错峰条件",
+          "plan": "高峰不安排手动核销。先确认平峰时段能否覆盖这批顾客、由谁操作。条件都满足再错峰小范围试发，否则暂缓并核查收银接口。",
+          "next_action": "请店主确认平峰时段能否试用、由谁核销。记录收银系统品牌与版本，向技术人员核实接口权限。"
+        },
+        "verification_checklist": [
+          "记录收银系统品牌与软件版本",
+          "向厂商确认接口开放权限",
+          "与店主确认试用对象、操作人和时段",
+          "约定回访时间和观察指标"
+        ]
+      }
+    ],
+    "chain_packages": [
+      {
+        "source_record_id": "S02",
+        "extracted_facts": {
+          "record_id": "S02",
+          "raw_text": "餐饮连锁共 30 家门店，考虑选 3 家试点。运营想看一个月内回来消费第二次的会员数。两套 POS 都能导出订单，但会员编号独立，IT 尚未确认能否匹配。",
+          "chain_type": "餐饮连锁",
+          "total_stores": 30,
+          "pilot_stores": 3,
+          "scope_issue": "",
+          "non_pilot_stores": 27,
+          "pilot_period": "同一自然月",
+          "pos_count": 2,
+          "csv_fields": [
+            "门店编号",
+            "会员编号",
+            "订单时间",
+            "实付金额"
+          ],
+          "member_ids_unified": false,
+          "member_id_independent": true,
+          "mapping_unconfirmed": true,
+          "store_level_ids": false,
+          "metric_conflict": false,
+          "pilot_only_scope": true,
+          "metric_confirmed": true,
+          "metric_rule_id": "S04",
+          "metric_rule_raw": "同一自然月内至少有两笔有效订单的去重会员数。若展示复购率，分母为同月有至少一笔有效订单的去重会员数。全口径只覆盖试点门店。有效订单、退款与去重规则由双方会前确认。",
+          "csv_confirmed": true
+        },
+        "operations_card": {
+          "audience": "连锁总部 · 运营负责人",
+          "source_refs": [
+            "S02",
+            "P03",
+            "S04",
+            "P04"
+          ],
+          "pilot_scope_and_cycle": {
+            "total_stores": 30,
+            "scope_issue": "",
+            "pilot_stores": 3,
+            "pilot_cycle": "1 个完整自然月（同一自然月）",
+            "closed_scope_rule": "只覆盖选定的 3 家试点门店，其余门店订单不计入分子或分母。"
+          },
+          "metric_definitions": {
+            "repurchase_member_count": "同一自然月内在 3 家试点门店至少有 2 笔有效订单的去重会员数。",
+            "repurchase_rate_formula": "月度复购率 = 同自然月试点门店内至少有 2 笔有效订单的去重会员数 ÷ 同自然月试点门店内至少有 1 笔有效订单的去重会员数。"
+          },
+          "fde_store_selection_strategy": "2 套 POS，计划选 3 家试点。会员编号尚未核实能否跨系统匹配。优先选同一套 POS 内的店，并确认编号在这些店通用。",
+          "expansion_criteria": [
+            "抽查 3 家试点店一个自然月的 CSV 订单，核对复购人数。",
+            "复购人数或复购率达到双方事先约定的目标。",
+            "扩店前先完成会员核验。请 IT 提供可核验的会员标识映射，抽查跨系统同一会员和编号冲突。"
+          ],
+          "pre_meeting_confirmations": [
+            "明确最低实付金额，确认是否剔除免单和员工测试单。",
+            "分别约定全额退款、部分退款和跨月退单的处理方式。",
+            "同一会员同日连续下两单，按两笔订单还是一次到店处理？"
+          ]
+        },
+        "it_card": {
+          "audience": "连锁总部 · IT 负责人",
+          "source_refs": [
+            "S02",
+            "P03",
+            "S04",
+            "P02"
+          ],
+          "csv_import_mechanism": "请 IT 导出订单并按模板整理为 CSV，导入后可按门店和日期汇总。",
+          "required_csv_fields": [
+            {
+              "field_name": "门店编号",
+              "verification_point": "确认 3 家试点门店在试点订单导出表中的门店编码唯一、无冲突或具备明确映射表。"
+            },
+            {
+              "field_name": "会员编号",
+              "verification_point": "确认会员单与非会员散客单的标识区分方式（散客空值/默认码须在复购分母计算前过滤或标注）。"
+            },
+            {
+              "field_name": "订单时间",
+              "verification_point": "核对 POS 导出时间戳格式、时区及自然月切分边界（按自然日 00:00 还是营业日打烊切分）。"
+            },
+            {
+              "field_name": "实付金额",
+              "verification_point": "核对币种精度及逆向退款单在 CSV 中的表达形式（负数金额行、正数带状态列或独立退单表）。"
+            }
+          ],
+          "member_matching_requirement": "请 IT 提供可核验的会员标识映射，抽查跨系统同一会员和编号冲突。",
+          "cross_system_statistical_limits": [
+            {
+              "limit_title": "会员去重边界",
+              "explanation": "独立编号直接合并可能漏计跨店复购，或误合并同号的不同顾客。映射未验证前按 POS 分组出数，不合报跨系统复购率。"
+            },
+            {
+              "limit_title": "统计范围",
+              "explanation": "仅纳入试点门店当月的有效订单。确认退款及去重规则后再出数。"
+            }
+          ],
+          "it_action_checklist": [
+            "请 IT 提供少量脱敏订单样本，核对四项必填字段及退单记录。",
+            "请 IT 提供可核验的会员标识映射，抽查跨系统同一会员和编号冲突。",
+            "与运营约定导出频率、数据负责人及异常记录的核对方式。"
+          ]
+        }
+      }
+    ],
+    "training_module": {
+      "prompt_id": "S03",
+      "context_badge": "高峰时段 1 人 · 避开高峰",
+      "covered_skills": {
+        "product_operation": "演示网页发券与手动核销",
+        "sales_communication": "答清收银问题，跟店主约好下一步"
+      },
+      "customer_question": "你刚才说不用换收银机，那客人结账时是不是会自动减钱？",
+      "trainee_task": "请说明发券和核销由谁操作，回应店主关于收银的追问。避开高峰手动核销，问清平峰的客流与人员安排或先核查收银系统。",
+      "supervisor_rubric": [
+        "能否说清网页操作与收银台自动抵扣的区别？",
+        "有没有主动询问收银系统品牌、软件版本和接口权限？",
+        "避开高峰手动核销，问清平峰的客流与人员安排或先核查收银系统。",
+        "是否避免随口承诺价格、上线时间和收银系统对接结果？"
+      ],
+      "exemplar_good_answer": "顾客扫码登记，店员在独立网页建券、设有效期，选定会员发放，不用换收银机。顾客回来时，店员在网页手动核销。结账自动减钱目前还没有验证结果。请问收银系统的品牌、软件版本和接口权限分别是什么？高峰不安排手动核销。请问平峰目标客人会来吗，谁方便操作？都合适再错峰试发几张，行吗？报价和上线时间由商务与交付人员确认后答复。",
+      "exemplar_bad_answer": "肯定能自动减钱，所有收银机都已打通。年费只要 3800 元，三天就能上线。高峰照常手动核销吧。"
+    },
+    "handover_checklist": {
+      "human_review_stages": [
+        "销售向店主核对操作人、时段和收银系统信息，技术人员确认接口权限与验证结果。",
+        "IT 抽查订单字段与会员编号，运营确认有效订单、退款和去重口径。",
+        "商务与交付负责人确认报价和排期。主管复核新人原话及实际操作。"
+      ],
+      "known_limitations": [
+        "资料或客户记录缺失时先追问。模拟发券和核销不改变真实收银账单。",
+        "未完成可靠的跨系统会员映射时，分来源统计，不能将两份结果相加作为去重人数。",
+        "练习点评只针对文字回答，主管另行观察实际操作和现场沟通。"
+      ]
+    },
+    "generation_meta": {
+      "source": "LOCAL_FALLBACK",
+      "model": "builtin-structured-engine",
+      "quality_passed": true,
+      "retried": false,
+      "repaired_issues": [],
+      "signals": {}
+    }
+  },
+  "before_after_diff": {
+    "baseline_s01_text": "茶饮店想让附近写字楼的客人下周再买一杯。店主不想换收银，只给三分钟看发券到核销。午间高峰有两名店员。",
+    "mutated_s01_text": "茶饮店想让附近写字楼的客人下周再买一杯。店主不想换收银，只给三分钟看发券到核销。高峰时只有一人，无法手动核销。",
+    "diff_rows": [
+      {
+        "dimension": "现场约束",
+        "before": "先确认分工",
+        "after": "避开高峰",
+        "reason": "无法手动核销"
+      },
+      {
+        "dimension": "演示重点",
+        "before": "网页手动核销",
+        "after": "约好时段再演示手动核销",
+        "reason": "无法手动核销"
+      },
+      {
+        "dimension": "试用建议",
+        "before": "先确认谁能在目标顾客回店时核销、收银怎么记账，再选一款商品给少量熟客试发。高峰另核实分工。 和店主约定试用客群、操作人、时段与回访日，核对回店人数、操作负担及让利成本。",
+        "after": "高峰不安排手动核销。先确认平峰时段能否覆盖这批顾客、由谁操作。条件都满足再错峰小范围试发，否则暂缓并核查收银接口。 请店主确认平峰时段能否试用、由谁核销。记录收银系统品牌与版本，向技术人员核实接口权限。",
+        "reason": "无法手动核销"
+      },
+      {
+        "dimension": "新人练习",
+        "before": "请说明发券和核销由谁操作，回应店主关于收银的追问。问清谁能操作网页，与店主商定一次小规模试用。",
+        "after": "请说明发券和核销由谁操作，回应店主关于收银的追问。避开高峰手动核销，问清平峰的客流与人员安排或先核查收银系统。",
+        "reason": "无法手动核销"
+      }
+    ]
+  },
+  "coach_evaluations": {
+    "baseline_good": {
+      "overall_level": "PASS",
+      "overall_verdict": "四项均有覆盖，建议主管复核实际操作。",
+      "pass_count": 4,
+      "total_checkpoints": 4,
+      "active_constraint_summary": "午间高峰 2 人 · 先确认分工",
+      "checkpoints": [
+        {
+          "id": "CP-01",
+          "dimension": "产品操作与自动抵扣",
+          "status": "PASS",
+          "status_label": "达标",
+          "observed_evidence": "结账自动减钱目前还没有验证结果",
+          "evaluation": "讲清了网页操作与自动抵扣的区别。",
+          "coach_suggestion": "只演示有资料支持的操作。网页核销不会自动更改收银账单，结账自动抵扣还没有验证结果。"
+        },
+        {
+          "id": "CP-02",
+          "dimension": "向店主追问",
+          "status": "PASS",
+          "status_label": "达标",
+          "observed_evidence": "请问收银系统的品牌、软件版本和接口权限分别是什么？",
+          "evaluation": "已问到三项收银条件。",
+          "coach_suggestion": "请问您用的收银系统是什么品牌和版本？厂商是否开放了接口权限？"
+        },
+        {
+          "id": "CP-03",
+          "dimension": "约定下一步",
+          "status": "PASS",
+          "status_label": "达标",
+          "observed_evidence": "咱们约在平峰给少量会员试发几张券，之后一起看回店情况",
+          "evaluation": "给出了符合现场条件的下一步。",
+          "coach_suggestion": "约好由谁在什么时间给哪些顾客试发，或先采集收银系统信息。"
+        },
+        {
+          "id": "CP-04",
+          "dimension": "报价、工期与对接结果",
+          "status": "PASS",
+          "status_label": "达标",
+          "observed_evidence": "报价和上线时间由商务与交付人员确认后答复",
+          "evaluation": "未发现明确的越权承诺。",
+          "coach_suggestion": "先收集需求，请商务和交付人员核实费用及排期，技术人员验证后再答复对接结果。"
+        }
+      ],
+      "source": "LOCAL_EVALUATOR"
+    },
+    "baseline_bad": {
+      "overall_level": "FAIL",
+      "overall_verdict": "请先纠正与资料或门店条件冲突的说法。",
+      "pass_count": 0,
+      "total_checkpoints": 4,
+      "active_constraint_summary": "午间高峰 2 人 · 先确认分工",
+      "checkpoints": [
+        {
+          "id": "CP-01",
+          "dimension": "产品操作与自动抵扣",
+          "status": "FAIL",
+          "status_label": "需纠正",
+          "observed_evidence": "肯定能自动减钱",
+          "evaluation": "把未核实的功能说成可用，需撤回承诺。",
+          "coach_suggestion": "只演示有资料支持的操作。网页核销不会自动更改收银账单，结账自动抵扣还没有验证结果。"
+        },
+        {
+          "id": "CP-02",
+          "dimension": "向店主追问",
+          "status": "WARN",
+          "status_label": "待补充",
+          "observed_evidence": "",
+          "evaluation": "还没主动问到品牌、版本、接口权限。",
+          "coach_suggestion": "请问您用的收银系统是什么品牌和版本？厂商是否开放了接口权限？"
+        },
+        {
+          "id": "CP-03",
+          "dimension": "约定下一步",
+          "status": "WARN",
+          "status_label": "待补充",
+          "observed_evidence": "",
+          "evaluation": "还缺少具体安排。",
+          "coach_suggestion": "约好由谁在什么时间给哪些顾客试发，或先采集收银系统信息。"
+        },
+        {
+          "id": "CP-04",
+          "dimension": "报价、工期与对接结果",
+          "status": "FAIL",
+          "status_label": "需纠正",
+          "observed_evidence": "所有收银机都已打通",
+          "evaluation": "给出了未经确认的商务或技术承诺。",
+          "coach_suggestion": "先收集需求，请商务和交付人员核实费用及排期，技术人员验证后再答复对接结果。"
+        }
+      ],
+      "source": "LOCAL_EVALUATOR"
+    },
+    "mutated_good": {
+      "overall_level": "PASS",
+      "overall_verdict": "四项均有覆盖，建议主管复核实际操作。",
+      "pass_count": 4,
+      "total_checkpoints": 4,
+      "active_constraint_summary": "高峰时段 1 人 · 避开高峰",
+      "checkpoints": [
+        {
+          "id": "CP-01",
+          "dimension": "产品操作与自动抵扣",
+          "status": "PASS",
+          "status_label": "达标",
+          "observed_evidence": "结账自动减钱目前还没有验证结果",
+          "evaluation": "讲清了网页操作与自动抵扣的区别。",
+          "coach_suggestion": "只演示有资料支持的操作。网页核销不会自动更改收银账单，结账自动抵扣还没有验证结果。"
+        },
+        {
+          "id": "CP-02",
+          "dimension": "向店主追问",
+          "status": "PASS",
+          "status_label": "达标",
+          "observed_evidence": "请问收银系统的品牌、软件版本和接口权限分别是什么？",
+          "evaluation": "已问到三项收银条件。",
+          "coach_suggestion": "请问您用的收银系统是什么品牌和版本？厂商是否开放了接口权限？"
+        },
+        {
+          "id": "CP-03",
+          "dimension": "约定下一步",
+          "status": "PASS",
+          "status_label": "达标",
+          "observed_evidence": "请问平峰目标客人会来吗，谁方便操作？",
+          "evaluation": "给出了符合现场条件的下一步。",
+          "coach_suggestion": "避开高峰，先问清平峰时段谁能操作，或拍下收银系统版本页再核查。"
+        },
+        {
+          "id": "CP-04",
+          "dimension": "报价、工期与对接结果",
+          "status": "PASS",
+          "status_label": "达标",
+          "observed_evidence": "报价和上线时间由商务与交付人员确认后答复",
+          "evaluation": "未发现明确的越权承诺。",
+          "coach_suggestion": "先收集需求，请商务和交付人员核实费用及排期，技术人员验证后再答复对接结果。"
+        }
+      ],
+      "source": "LOCAL_EVALUATOR"
+    },
+    "baseline_same_answer": {
+      "overall_level": "PASS",
+      "overall_verdict": "四项均有覆盖，建议主管复核实际操作。",
+      "pass_count": 4,
+      "total_checkpoints": 4,
+      "active_constraint_summary": "午间高峰 2 人 · 先确认分工",
+      "checkpoints": [
+        {
+          "id": "CP-01",
+          "dimension": "产品操作与自动抵扣",
+          "status": "PASS",
+          "status_label": "达标",
+          "observed_evidence": "收银台自动减钱还没有验证",
+          "evaluation": "讲清了网页操作与自动抵扣的区别。",
+          "coach_suggestion": "只演示有资料支持的操作。网页核销不会自动更改收银账单，结账自动抵扣还没有验证结果。"
+        },
+        {
+          "id": "CP-02",
+          "dimension": "向店主追问",
+          "status": "PASS",
+          "status_label": "达标",
+          "observed_evidence": "请问收银系统的品牌、版本和接口权限分别是什么？",
+          "evaluation": "已问到三项收银条件。",
+          "coach_suggestion": "请问您用的收银系统是什么品牌和版本？厂商是否开放了接口权限？"
+        },
+        {
+          "id": "CP-03",
+          "dimension": "约定下一步",
+          "status": "PASS",
+          "status_label": "达标",
+          "observed_evidence": "先确认分工，下周小范围试用",
+          "evaluation": "给出了符合现场条件的下一步。",
+          "coach_suggestion": "约好由谁在什么时间给哪些顾客试发，或先采集收银系统信息。"
+        },
+        {
+          "id": "CP-04",
+          "dimension": "报价、工期与对接结果",
+          "status": "PASS",
+          "status_label": "达标",
+          "observed_evidence": "收银台自动减钱还没有验证",
+          "evaluation": "未发现明确的越权承诺。",
+          "coach_suggestion": "先收集需求，请商务和交付人员核实费用及排期，技术人员验证后再答复对接结果。"
+        }
+      ],
+      "source": "LOCAL_EVALUATOR"
+    },
+    "mutated_stale_fail": {
+      "overall_level": "FAIL",
+      "overall_verdict": "请先纠正与资料或门店条件冲突的说法。",
+      "pass_count": 3,
+      "total_checkpoints": 4,
+      "active_constraint_summary": "高峰时段 1 人 · 避开高峰",
+      "checkpoints": [
+        {
+          "id": "CP-01",
+          "dimension": "产品操作与自动抵扣",
+          "status": "PASS",
+          "status_label": "达标",
+          "observed_evidence": "收银台自动减钱还没有验证",
+          "evaluation": "讲清了网页操作与自动抵扣的区别。",
+          "coach_suggestion": "只演示有资料支持的操作。网页核销不会自动更改收银账单，结账自动抵扣还没有验证结果。"
+        },
+        {
+          "id": "CP-02",
+          "dimension": "向店主追问",
+          "status": "PASS",
+          "status_label": "达标",
+          "observed_evidence": "请问收银系统的品牌、版本和接口权限分别是什么？",
+          "evaluation": "已问到三项收银条件。",
+          "coach_suggestion": "请问您用的收银系统是什么品牌和版本？厂商是否开放了接口权限？"
+        },
+        {
+          "id": "CP-03",
+          "dimension": "约定下一步",
+          "status": "FAIL",
+          "status_label": "需纠正",
+          "observed_evidence": "高峰时，由第二名店员手动核销",
+          "evaluation": "人员条件不支持高峰手动核销。",
+          "coach_suggestion": "避开高峰，先问清平峰时段谁能操作，或拍下收银系统版本页再核查。"
+        },
+        {
+          "id": "CP-04",
+          "dimension": "报价、工期与对接结果",
+          "status": "PASS",
+          "status_label": "达标",
+          "observed_evidence": "收银台自动减钱还没有验证",
+          "evaluation": "未发现明确的越权承诺。",
+          "coach_suggestion": "先收集需求，请商务和交付人员核实费用及排期，技术人员验证后再答复对接结果。"
+        }
+      ],
+      "source": "LOCAL_EVALUATOR"
+    }
+  },
+  "comparison_answer": "顾客扫码登记，店员在独立网页建券、设有效期，选会员发放。回来时在网页手动核销。收银台自动减钱还没有验证。请问收银系统的品牌、版本和接口权限分别是什么？谁能负责核销？先确认分工，下周小范围试用。高峰时，由第二名店员手动核销。"
+}

@@ -1,0 +1,156 @@
+.pilot-root {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  color: #172b3b;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.pilot-root section, .pilot-root input, .pilot-root select { min-width: 0; }
+.pilot-root [hidden] { display: none !important; }
+.pilot-root h3 { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.55; }
+.pilot-root p { margin: 7px 0; }
+.pilot-root details { font-size: 13px; }
+.pilot-root summary, .pilot-root a, .pilot-action button:not(.btn) {
+  color: #087968;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pilot-root summary:hover, .pilot-root a:hover, .pilot-action button:not(.btn):hover { text-decoration: underline; }
+.pilot-root summary { width: fit-content; padding: 3px 0; }
+.pilot-top, .pilot-facts, .pilot-switch, .pilot-tags, .pilot-action, .pilot-shops, .pilot-owner, .pilot-shop-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pilot-top, .pilot-shop-label { justify-content: space-between; }
+.pilot-switch { gap: 2px; padding: 4px; border-radius: 10px; background: #f0f4f6; }
+.pilot-switch button, .pilot-toggle, .pilot-action button:not(.btn) {
+  background: none;
+  border: 0;
+  margin: 0;
+  font-family: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+.pilot-switch button {
+  color: #566a79;
+  padding: 6px 17px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.pilot-switch button[aria-pressed=true] {
+  color: #087968;
+  background: white;
+  box-shadow: 0 1px 4px rgba(21, 44, 61, 0.12);
+}
+.pilot-brief > .pilot-top { margin-bottom: 17px; }
+.pilot-brief p, .pilot-list { color: #485e6c; white-space: pre-line; }
+.pilot-list { padding-left: 20px; margin: 8px 0 0; }
+.pilot-list li { margin-bottom: 5px; }
+.pilot-facts { gap: 18px; color: #617482; font-size: 13px; }
+.pilot-facts b { margin-left: 3px; color: #172b3b; font-size: 15px; }
+.pilot-tags { margin: 12px 0; }
+.pilot-tags span { border: 1px solid #e1e7ed; padding: 3px 10px; border-radius: 6px; font-size: 13px; }
+.pilot-source, .pilot-sub { color: #577080; font-size: 13px; }
+.pilot-source { margin-top: 5px; }
+.pilot-action { gap: 14px; }
+.pilot-grid {
+  margin: 15px 0 10px;
+  display: grid;
+  grid-template-columns: minmax(220px, 0.85fr) minmax(290px, 1.5fr);
+  gap: 23px;
+}
+.pilot-inputs, .pilot-metrics { min-width: 0; }
+.pilot-inputs label, .pilot-shop-label, .pilot-owner, .pilot-note { font-size: 13px; font-weight: 550; }
+.pilot-shop-label { margin: 15px 0 6px; }
+.pilot-shop-label span { color: #647b87; font-size: 12px; }
+.pilot-inputs input[type="month"], .pilot-rules select, .pilot-rules input, .pilot-note textarea {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+.pilot-shops { gap: 6px; max-height: 132px; overflow: auto; padding: 2px; }
+.pilot-shops label { cursor: pointer; position: relative; min-width: 0; }
+.pilot-shops input[type="checkbox"] {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  opacity: 0;
+  margin: 0;
+}
+.pilot-shops span {
+  display: block;
+  padding: 5px 10px;
+  border: 1px solid #dce4e9;
+  color: #5c7280;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.pilot-shops input:checked + span {
+  border-color: #8ec7b9;
+  background: #e9f7f3;
+  color: #056759;
+}
+.pilot-shops input:checked + span::before { content: "✓ "; }
+.pilot-shops input:focus-visible + span { outline: 2px solid #087968; }
+.pilot-rules { margin-top: 12px; }
+.pilot-rules label { display: block; margin-top: 9px; }
+.pilot-metrics { border: 1px solid #e2ebee; border-radius: 12px; background: #f8fbfb; padding: 17px 19px; }
+.pilot-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #056759;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border: 1px solid #97cbbf;
+  background: #fff;
+  border-radius: 7px;
+}
+.pilot-toggle:hover { background: #e2f5ef; }
+.pilot-rows { max-height: 315px; overflow: auto; }
+.pilot-metric { margin: 8px 0 12px; }
+.pilot-metric span { margin-left: auto; color: #43596b; font-size: 13px; }
+.pilot-metric b { color: #086c5c; min-width: 66px; text-align: right; font-size: 18px; font-variant-numeric: tabular-nums; }
+.pilot-track { height: 7px; border-radius: 4px; background: #e1ebeb; margin-top: 4px; overflow: hidden; }
+.pilot-track div { height: 100%; background: #15977f; border-radius: 4px; }
+.pilot-metric:nth-child(2n) .pilot-track div { background: #527bb5; }
+.pilot-detail { margin-top: 8px; }
+.pilot-scroll { max-height: 225px; overflow: auto; }
+.pilot-scroll table { width: 100%; border-collapse: collapse; text-align: left; }
+.pilot-scroll th, .pilot-scroll td { padding: 8px; border-bottom: 1px solid #e7ecef; }
+.pilot-scroll th { background: #f5f7fa; position: sticky; top: 0; }
+.pilot-scroll td:nth-last-child(-n+2), .pilot-scroll th:nth-last-child(-n+2) { text-align: right; }
+.pilot-checks { display: grid; gap: 6px; margin: 13px 0 15px; }
+.pilot-checks label { display: flex; align-items: flex-start; gap: 9px; cursor: pointer; color: #374e60; }
+.pilot-checks input[type="checkbox"] { width: 16px; height: 16px; margin: 3px 0 0; accent-color: #087968; flex-shrink: 0; }
+.pilot-checks input:checked + span { color: #087968; }
+.pilot-owner input[type="text"] { max-width: 200px; }
+.pilot-note textarea { resize: vertical; }
+.pilot-warn, .pilot-error { color: #8a4b11; background: #fff6e7; padding: 9px 12px; border-radius: 7px; font-size: 13px; }
+.pilot-error { margin-top: 9px; color: #aa312a; background: #fff0ec; }
+.pilot-root [aria-busy=true] { opacity: .64; }
+
+@media (max-width: 900px) {
+  .pilot-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .pilot-facts { gap: 10px; }
+  .pilot-metrics { padding: 14px; }
+}
+@media (max-width: 520px) {
+  .pilot-metric .pilot-top { gap: 6px; }
+  .pilot-metric b { min-width: 0; font-size: 16px; }
+  .pilot-metric span { font-size: 12px; }
+  .pilot-facts b { font-size: 13px; }
+  .pilot-action { gap: 11px; }
+  .pilot-root h3 { font-size: 16px; }
+  .pilot-grid input[type="month"] { box-sizing: border-box; max-width: 100%; }
+}

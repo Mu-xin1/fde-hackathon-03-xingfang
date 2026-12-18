@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087968"><title>行访 · 销售助手</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="static/app.css">
+<link rel="stylesheet" href="static/pilot.css">
+<link rel="stylesheet" href="static/coach.css">
+<link rel="stylesheet" href="static/work.css">
+<link rel="stylesheet" href="static/advisor.css">
+<script defer src="static/journal.js"></script>
+<script defer src="static/dashboard.js"></script>
+<script defer src="static/pilot.js"></script>
+<script defer src="static/coach.js"></script>
+<script defer src="static/visit.js"></script>
+<script defer src="static/advisor.js"></script>
+<script defer src="static/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg width="37" height="37" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#087968"/><path d="m7 17 21-10-10 22-2-10-9-2Z" fill="#bff6ca"/><path d="M7 17 28 7 16 19z" fill="white"/><path d="m17 22-4 5" stroke="white" stroke-width="2.4" stroke-linecap="round"/></svg>行访<small>销售助手</small></div>
+  <nav aria-label="工作区"><button data-tab="home">工作台</button><button data-tab="store">单店拜访</button><button data-tab="chain">连锁试点</button><button data-tab="coach">新人陪练</button></nav>
+  <div class="tools"><button id="mode" class="flat">分析设置</button><button id="upload" class="btn">导入</button><button id="export" class="btn primary" disabled>导出材料</button></div>
+</div></header>
+<div id="warn" role="alert" hidden></div>
+<main class="wrap" id="main"><div class="card">正在准备客户资料…</div></main>
+<dialog id="panel" aria-labelledby="modalTitle"></dialog>
+<div role="status" id="toast" hidden></div>
+<noscript>请启用浏览器 JavaScript，并通过启动脚本打开。</noscript>
+</body></html>

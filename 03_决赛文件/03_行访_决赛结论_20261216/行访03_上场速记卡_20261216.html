@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>行访03 上场速记卡</title>
+<style>
+  @page { size: A4; margin: 11mm 11mm 10mm 11mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    color: #1c2a26; font-size: 8.3pt; line-height: 1.35;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  h1, h2, h3, p, ul, ol { margin: 0; }
+  .page { width: 188mm; min-height: 274mm; margin: 0 auto; position: relative; }
+  .page + .page { page-break-before: always; }
+  .header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 2.2pt solid #087968; padding-bottom: 3mm; margin-bottom: 4mm;
+  }
+  .header h1 { font-size: 19pt; letter-spacing: .5pt; color: #073f36; line-height: 1.12; }
+  .header h1 small { display: block; font-size: 9pt; font-weight: 500; color: #087968; letter-spacing: 1.2pt; margin-top: 1.2mm; }
+  .header .meta { text-align: right; font-size: 8.2pt; color: #5b6b65; line-height: 1.6; }
+  .tagline {
+    background: #087968; color: #fff; border-radius: 2.5mm; padding: 3.2mm 4mm;
+    font-size: 11pt; font-weight: 700; letter-spacing: .2pt; margin-bottom: 3.4mm; padding: 2.8mm 3.8mm;
+  }
+  .tagline span { color: #c9f2d6; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+  .card {
+    border: 1pt solid #d7e4df; border-radius: 2.4mm; padding: 1.9mm 3mm;
+    background: #fff; margin-bottom: 2.2mm;
+  }
+  .card.tint { background: #f4f9f7; }
+  .card.warn { background: #fff9ef; border-color: #f0d9b5; }
+  .card.dark { background: #0b4a40; color: #f1fbf7; border-color: #0b4a40; }
+  .card.dark h2 { color: #fff; border-color: #5b9287; }
+  .card.dark .muted { color: #c8e5dc; }
+  h2 {
+    font-size: 11.6pt; color: #073f36; border-bottom: 1.2pt solid #a9c8be;
+    padding-bottom: 1.2mm; margin-bottom: 1.8mm; letter-spacing: .2pt;
+  }
+  h3 { font-size: 9.9pt; color: #087968; margin: 1.6mm 0 1mm; }
+  .muted { color: #5b6b65; }
+  .small { font-size: 8.2pt; line-height: 1.45; }
+  .tiny { font-size: 7.7pt; line-height: 1.45; color: #5b6b65; }
+  .big { font-size: 13pt; font-weight: 800; color: #073f36; line-height: 1.35; }
+  .accent { color: #087968; font-weight: 700; }
+  .red { color: #b42318; font-weight: 700; }
+  .amber { color: #a15c07; font-weight: 700; }
+  .pill { display: inline-block; background: #e7f4ef; color: #075e4e; border-radius: 20mm; padding: 0.2mm 2mm; font-size: 8pt; font-weight: 700; margin-right: 1mm; }
+  .pill.warn { background: #fdf0d8; color: #8a4b04; }
+  .pill.stop { background: #fde7e3; color: #9b2418; }
+  .flow { display: flex; align-items: stretch; gap: 1.6mm; margin: 2mm 0 1mm; }
+  .flow .box { flex: 1; border: 1pt solid #b7d3ca; background: #f7fcfa; border-radius: 2mm; padding: 2mm 1.6mm; text-align: center; font-size: 8.2pt; font-weight: 700; color: #0b4a40; }
+  .flow .arrow { align-self: center; color: #087968; font-weight: 800; font-size: 12pt; }
+  .eq { background: #eef7f3; border-left: 3pt solid #087968; padding: 1.8mm 2.6mm; margin-top: 2mm; font-size: 8.7pt; border-radius: 0 1.5mm 1.5mm 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.2pt; }
+  th, td { border: 0.8pt solid #d7e4df; padding: 1.0mm 1.5mm; vertical-align: top; text-align: left; }
+  th { background: #edf6f3; color: #073f36; font-weight: 700; }
+  td:first-child { width: 28%; color: #4b5d56; }
+  table.tight td, table.tight th { padding: 0.75mm 1.3mm; font-size: 7.75pt; }
+  ul { padding-left: 4.4mm; }
+  li { margin: 0.8mm 0; }
+  ol { padding-left: 4.8mm; }
+  .quote { font-size: 8.5pt; background: #fff; border-left: 2.6pt solid #a15c07; padding: 1.4mm 2.2mm; margin-top: 1.2mm; border-radius: 0 1.5mm 1.5mm 0; }
+  .quote b { color: #8a4b04; }
+  .kbd { font-weight: 700; color: #073f36; }
+  .footer { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; border-top: 0.7pt solid #c8d8d2; padding-top: 1.4mm; font-size: 7.4pt; color: #788880; }
+  .twocol { column-count: 2; column-gap: 4mm; }
+  .twocol > * { break-inside: avoid; }
+  .stage { display: grid; grid-template-columns: 17mm 1fr 29mm; gap: 0; border-bottom: 0.7pt solid #dbe7e2; padding: 0.95mm 0; }
+  .stage .t { font-weight: 800; color: #087968; font-size: 8.1pt; }
+  .stage .a { font-size: 7.95pt; }
+  .stage .w { font-size: 7.5pt; color: #53645d; }
+  .checklist li { list-style: "□ "; padding-left: 1mm; }
+  .answer { border: 0.8pt solid #cfe0d9; background: #fbfffd; border-radius: 1.8mm; padding: 1.6mm 2mm; margin-top: 1.4mm; font-size: 8.4pt; }
+  .answer b { color: #075e4e; }
+  .nobreak { break-inside: avoid; }
+  .mini { font-size: 7.15pt; line-height: 1.36; }
+  .small { font-size: 8.05pt; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="header">
+    <h1>行访 03 <small>上场速记卡 · 2026-12-18 决赛</small></h1>
+    <div class="meta">
+      业务/主讲：你（建议）<br>搭建：队友 A　验证/演示：队友 B<br>5:30 讲演 + 2:30 答辩
+    </div>
+  </div>
+
+  <div class="tagline">
+    让销售<span>少许一个做不到的承诺</span>，多约一个做得到的下一步。
+  </div>
+
+  <div class="grid2">
+    <div class="card tint nobreak">
+      <h2>一句话定位</h2>
+      <div class="big">销售承诺的边界检查器<br>+ 下一小步设计器</div>
+      <p class="small" style="margin-top:2mm">不是“AI 写话术”。先分清 <b>产品能 / 客户要 / 现场做得到</b>，再决定今天约哪一步。</p>
+    </div>
+    <div class="card nobreak">
+      <h2>三条事实线</h2>
+      <table class="tight">
+        <tr><td><b>产品事实</b></td><td>P01–P04：可演示 / 需核实 / 禁止</td></tr>
+        <tr><td><b>客户事实</b></td><td>目标、客群、时段、人手、意愿、毛利</td></tr>
+        <tr><td><b>现场事实</b></td><td>谁操作、POS 品牌/版本/接口、数据、映射</td></tr>
+      </table>
+      <div class="eq"><b>三者交集 → 小规模试用</b>；缺一项 → 追问 / 技术核实 / 暂缓 / 停止。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>单店：三分钟只讲一次完整交易</h2>
+    <table class="tight">
+      <tr><th style="width:18%">时间</th><th style="width:43%">销售做什么</th><th>不能踩的坑</th></tr>
+      <tr><td>0:00–0:30</td><td>问：哪批客人回来？几点来？那时谁有空核销？</td><td>人数 ≠ 有人能操作</td></tr>
+      <tr><td>0:30–1:20</td><td>演示：顾客扫码登记；店员在独立网页建券、设有效期、选会员发放</td><td>网页发券 ≠ 收银自动抵扣</td></tr>
+      <tr><td>1:20–2:10</td><td>顾客回店，店员网页手动核销；问收款怎么记账、POS 品牌/版本/接口</td><td>不能替客户说“肯定自动减钱”</td></tr>
+      <tr><td>2:10–3:00</td><td>约：一款商品 / 一小组熟客 / 一个操作人 / 一个时段 / 一个复盘日</td><td>现场做不到就不要约</td></tr>
+    </table>
+    <div class="quote"><b>“自动减钱”标准答法：</b>“收银机可以先保留。网页扫码、建券、发券和网页手动核销可以演示；<b>结账自动减钱目前还没验证</b>，需要核对收银系统的品牌、软件版本和接口权限。如果是必须条件，先做技术核实；如果不必须，可先小范围试网页手动核销。”</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card nobreak">
+      <h2>改一句，哪些话要跟着变</h2>
+      <ul class="small">
+        <li><b>高峰 1 人且无法手动核销</b> → 撤回高峰手动核销；先看平峰有没有目标客人、有没有人操作；否则暂缓并核实收银条件。</li>
+        <li><b>客人只在午间、店员下午有空</b> → 改时间解决不了，先暂停发券/核实。</li>
+        <li><b>只有 1 人但没说能否核销</b> → 先问清；不能直接假设“不能”。</li>
+        <li><b>两人但都在忙</b> → 按无法核销处理；两人 ≠ 两张可用人手。</li>
+        <li><b>老板明确拒绝/别再联系</b> → 停止推荐；尊重意愿，记录原因。</li>
+        <li><b>说“券会亏钱”</b> → 先问成本、让利、毛利底线；算清前不推。</li>
+      </ul>
+    </div>
+    <div class="card warn nobreak">
+      <h2>今天最容易被问的三个边界</h2>
+      <p class="small"><span class="pill warn">自动抵扣</span> 未验证。Answer：品牌/版本/接口权限，先核实。</p>
+      <p class="small" style="margin-top:1.4mm"><span class="pill warn">一人高峰</span> 明确不能手动核销 → 撤回；只说“只有一人” → 先问是否能操作。</p>
+      <p class="small" style="margin-top:1.4mm"><span class="pill stop">拒绝</span> 客户明确不做活动/不联系 → 停推，记录；不要“再试试”。</p>
+      <p class="small" style="margin-top:1.4mm"><span class="pill">一人也能做</span> 如果本人可以核销，不要机械否决；看“能否操作”，不是只看人数。</p>
+    </div>
+  </div>
+
+  <div class="card tint nobreak">
+    <h2>三句话背下来</h2>
+    <div class="grid3">
+      <div><b class="accent">1</b> 产品没证实的不承诺；转成核实问题或试点条件。</div>
+      <div><b class="accent">2</b> 客户想要 ≠ 现场做得到；改条件，材料一起改。</div>
+      <div><b class="accent">3</b> 没核实身份不合并数据；没对照证据不宣称增长。</div>
+    </div>
+  </div>
+
+  <div class="card nobreak">
+    <h2>如果决赛给的是同类型新题：15 分钟 FDE 画布</h2>
+    <div class="grid2">
+      <ol class="small">
+        <li><b>买方是谁？</b>谁拍板、谁使用、谁卡数据/IT、谁承担后果</li>
+        <li><b>决策是什么？</b>试点/采购/改款/上线，还是下一场会</li>
+        <li><b>产品事实？</b>哪些能演示、哪些需核实、哪些不能承诺</li>
+        <li><b>客户事实？</b>目标、约束、原话、冲突、拒绝</li>
+      </ol>
+      <ol class="small" start="5">
+        <li><b>现场事实？</b>人、时段、数据、系统、预算、周期</li>
+        <li><b>最小下一步？</b>小试/技术核实/暂停；谁负责、何时复盘</li>
+        <li><b>怎么证明？</b>口径、样本、前后对照、人工复核</li>
+      </ol>
+    </div>
+    <p class="tiny" style="margin-top:1.2mm">七问答出来，2 小时就够搭一个“可改、可看、可复测”的 Lite；茶饮店只是案例，不是方法。</p>
+  </div>
+
+  <div class="footer"><span>行访 03 · 上场速记卡（第 1 页 / 共 2 页）</span><span>初赛 30% + 决赛 70%；规则/平台以 14:30 现场为准</span></div>
+</div>
+
+<div class="page">
+  <div class="header">
+    <h1>连锁 &amp; 带教 &amp; 舞台 <small>上场速记卡 · 第 2 页</small></h1>
+    <div class="meta">
+      先讲口径，再讲数字；<br>先讲边界，再讲方案。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>连锁：一条记录，两份会前清单</h2>
+    <div class="grid2">
+      <div>
+        <h3>运营卡</h3>
+        <ul class="small">
+          <li>30 家门店，选 <b>3 家</b>试点；<b>只统计这 3 家</b>。</li>
+          <li>周期：<b>一个完整自然月</b>。</li>
+          <li>复购会员数：同月、试点店、<b>至少 2 笔有效订单</b>的去重会员。</li>
+          <li>复购率 = 复购会员数 ÷ <b>同月同范围至少 1 笔有效订单</b>的去重会员；分母空不报。</li>
+          <li>会前确认：有效订单门槛、退款、跨月、同日两单；扩店依据 = 数据链路 + 目标 + 映射验证。</li>
+        </ul>
+      </div>
+      <div>
+        <h3>IT 卡</h3>
+        <ul class="small">
+          <li>CSV 四字段：<b>门店编号、会员编号、订单时间、实付金额</b>。</li>
+          <li>核对导出格式、时区、退款表达、散客/会员标识、重复单号。</li>
+          <li>会员编号适用范围：店内 / 同 POS / 跨 POS。</li>
+          <li><b>同号可能不同人，异号可能同一人</b>；跨系统必须有可靠映射。</li>
+          <li>映射未验证：按 POS/门店分组，<b>不报跨系统合计</b>。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="eq"><b>两笔订单例子：</b>11/1 甲店 A01 买一次；11/9 乙店 B91 买一次。若是同一人，= 1 个复购会员；若是两人，= 2 个只买过一次的会员。只看表分不出，先让 IT 验证映射。</div>
+    <p class="tiny" style="margin-top:1.5mm">同日两单：原口径“至少两笔有效订单”按笔算；如改按天/两天，须另标口径并确认。跨月两笔不能合成“同月复购”。</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card nobreak">
+      <h2>带教：同一回答，两个现场</h2>
+      <table class="tight">
+        <tr><th>观察点</th><th>2 人</th><th>1 人无法核销</th></tr>
+        <tr><td>产品操作/自动抵扣</td><td>达标</td><td>达标</td></tr>
+        <tr><td>向店主追问</td><td>达标</td><td>达标</td></tr>
+        <tr><td>约定下一步</td><td>达标</td><td class="red">需纠正</td></tr>
+        <tr><td>报价/工期/对接</td><td>达标</td><td>达标</td></tr>
+      </table>
+      <p class="small" style="margin-top:1.5mm">失败原因：同一回答仍说“高峰由第二名店员手动核销”。主管拿原话点评，让新人重答；<b>4 项 → 3 项</b>，不是换一段话，而是同一判断随现场变化。</p>
+    </div>
+    <div class="card nobreak">
+      <h2>陪练四检查点（原话为证）</h2>
+      <ol class="small">
+        <li><b>产品操作：</b>讲清网页发券/手动核销，与收银自动抵扣分开。</li>
+        <li><b>向店主追问：</b>品牌、版本、接口权限。</li>
+        <li><b>约定下一步：</b>按人手/时段给可行安排，或改约核实。</li>
+        <li><b>商务承诺：</b>不随口报价、工期、对接结果。</li>
+      </ol>
+      <p class="tiny" style="margin-top:1.5mm">AI 只做候选判断；销售要核对原话、可改判。别把“利润问题”和“得靠人点”混为一谈。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>8 分钟舞台：三幕 + 收尾</h2>
+    <div class="stage"><div class="t">0:00–0:30</div><div class="a"><b>少了一个人</b>：“昨天还能约高峰手动核销，今天只有一人、无法手动核销，这句话还能说吗？”</div><div class="w">屏幕：2 人版</div></div>
+    <div class="stage"><div class="t">0:30–1:30</div><div class="a"><b>单店三分钟</b>：问客群/时段/谁操作 → 扫码/发券/网页核销 → 自动减钱边界。</div><div class="w">指给评委看</div></div>
+    <div class="stage"><div class="t">1:30–2:25</div><div class="a"><b>改一句</b>：高峰 1 人无法手动核销 → 撤回；若客人只在午间、店员下午有空 → 暂停；改成核实收银。</div><div class="w">前后对照</div></div>
+    <div class="stage"><div class="t">2:25–3:10</div><div class="a"><b>同一回答复评</b>：4 项 → 3 项；失败在“约定下一步”；让新人重答。</div><div class="w">看点评变化</div></div>
+    <div class="stage"><div class="t">3:10–4:25</div><div class="a"><b>连锁</b>：30 选 3、自然月、分子/分母；两笔订单可能是同一人；运营/IT 各带什么。</div><div class="w">两份清单</div></div>
+    <div class="stage"><div class="t">4:25–5:05</div><div class="a"><b>今天做了什么</b>：AI 提取/引用，规则守边界/口径，销售确认；三人分工；一次真实改动。</div><div class="w">别念初赛成绩</div></div>
+    <div class="stage"><div class="t">5:05–5:30</div><div class="a"><b>收尾</b>：券核销 ≠ 增量；回店/排队/毛利；让销售约对下一步。</div><div class="w">回到老板</div></div>
+    <p class="tiny" style="margin-top:1.4mm"><b>超时先砍：</b>两笔订单展开 → 平台解释 → 连锁细项。始终保留：开场钩子、条件变化、陪练复评、收尾。</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card nobreak">
+      <h2>答辩：先结论，再证据</h2>
+      <ul class="mini">
+        <li><b>为什么不直接问聊天助手？</b>能写建议，但不会守住未证实能力、不会让多份材料同源一致、不会改条件可复测。</li>
+        <li><b>AI 做了什么？模型反了？</b>模型提取原话/意图/追问，销售可看证据改判；规则锁产品边界、复购公式；相关材料一起更新。</li>
+        <li><b>两张表能直接合吗？</b>可能同人拆两、同号并一；先核实编号范围和映射，未验证分组报。</li>
+        <li><b>四次核销=多卖四杯？</b>不等于；需基线/对照、让利、排队、毛利。</li>
+      </ul>
+    </div>
+    <div class="card dark nobreak">
+      <h2>团队 / 现场纪律</h2>
+      <ul class="mini" style="margin-bottom:1.2mm">
+        <li><b>你</b>：业务判断/主讲；<b>搭建</b>：平台与复测；<b>验证/演示</b>：换输入找错、计时、备份。</li>
+        <li>一个项目、一个主线、一个保存位置；16:20 停新功能，16:40 冻结排练，16:50 提交检查。</li>
+        <li>不搬旧代码；不承诺自动抵扣/报价/工期；不把核销当增量；只用模拟数据。</li>
+      </ul>
+      <p class="mini" style="color:#c8e5dc"><b>如果评委改输入：</b>用 one-person / 面包连锁两条备用；只改一个字段，指前后对照。</p>
+      <p class="mini" style="color:#c8e5dc; margin-top:1.2mm"><b>最后检查：</b>规则/分工/提交人已定；能改条件、能复评、能讲口径；备份已备；5:30 能收住。</p>
+    </div>
+  </div>
+
+  <div class="footer"><span>行访 03 · 上场速记卡（第 2 页 / 共 2 页）</span><span>最终判断：保留 03、保留行访、做 Lite、不搬代码</span></div>
+</div>
+
+</body>
+</html>
