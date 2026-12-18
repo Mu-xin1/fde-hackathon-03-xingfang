@@ -25,6 +25,7 @@
   let lastResultByClient = new Map();
   let cachedResults = [];
   let activeRun = null;
+  let aosMode = 'fast';
 
   function esc(v) {
     return ctx ? ctx.esc(v) : String(v ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
@@ -196,12 +197,15 @@
     if (!res) return '';
     const t = res.trace || {};
     const g = res.claim_guard || { passed: true, violation_count: 0 };
-    const fallbackVer = t.slot === 'coach' ? 'v2' : 'v3';
+    const fallbackVer = t.slot === 'visit' ? 'v3' : 'v2';
+    const modeTag = res.mode === 'deep' ? '深度详版' : '⚡ 极速现场版';
+    const hitTag = res.cache_hit || t.cache_hit ? '<span class="aos-badge cache">同输入秒出缓存</span>' : '';
     return `<section class="aos-panel" aria-label="商汤 AgentOS 实时调用结果">
       <div class="aos-head">
         <div class="aos-title">
           <span>商汤小浣熊 AgentOS 实时返回</span>
-          <span class="aos-badge">${esc(res.label || t.task_label || '智能体调用')}</span>
+          <span class="aos-badge">${esc(res.label || t.task_label || '智能体调用')} · ${modeTag}</span>
+          ${hitTag}
         </div>
         <div class="aos-meta">
           <span>智能体 <code>${esc(t.agent_name || '')}</code></span>
@@ -209,6 +213,7 @@
           <span>版本 <code>${esc(shortVer(t.version, fallbackVer))}</code></span>
           <span>task_id <code>${esc((t.task_id || '').slice(0, 14))}</code></span>
           <span>耗时 <code>${esc(t.latency_ms ? (t.latency_ms / 1000).toFixed(1) + 's' : '-')}</code></span>
+          <button type="button" class="aos-stop" id="aosForceRerun" title="跳过同输入缓存重新向商汤实时推理">重新推理</button>
         </div>
       </div>
       <div class="aos-body">${renderMarkdownSafe(res.answer || '')}</div>
@@ -217,6 +222,17 @@
         <span>协议：直连 SSE 流式 · ${esc(t.at || '')} · 仅供销售核对后对外使用</span>
       </div>
     </section>`;
+  }
+
+  function bindResultActions(box, c, tab) {
+    if (!box) return;
+    const rerun = box.querySelector('#aosForceRerun');
+    if (rerun) {
+      rerun.onclick = () => {
+        const freshBtn = document.getElementById('runAosBtn');
+        if (freshBtn) runDirectAgentOS(c, tab, freshBtn, { force: true });
+      };
+    }
   }
 
   async function syncCachedResults() {
@@ -242,20 +258,26 @@
     const st = agentStatus();
     const v = st.agents?.visit || { name: '行访-拜访事实与变更分析Agent', agent_id: '722c81e6-a676-4032-92a0-d8bff8384b13', version: 'v3', configured: false };
     const co = st.agents?.coach || { name: '行访-新人陪练原话点评官', agent_id: '3a0285b3-f996-4963-a78b-cc4285ce203d', version: 'v2', configured: false };
+    const ch = st.agents?.chain || { name: '行访-连锁售前双卡与口径顾问', agent_id: '6de13266-00e3-4b4e-b3c6-7dceffd2dc0f', version: 'v2', kb_name: '行访-产品边界与复购口径手册', configured: false };
+    const kb = st.knowledge_base || { name: '行访-产品边界与复购口径手册', id: '2769209163715942842' };
     const traces = st.recent_traces || [];
     const merged = cachedResults.length
       ? cachedResults
       : traces.map(t => ({ trace: t, label: t.task_label, answer: '', claim_guard: { passed: t.guard_passed, violation_count: t.guard_violations || 0 } }));
 
-    ctx.modal('商汤小浣熊 AgentOS 调用台账（实时可验）', `
+    ctx.modal('商汤小浣熊 AgentOS 三智能体调用台账（实时可验）', `
       <div class="aos-cfg-grid">
         <div class="aos-cfg-box">
           <h4><span>Agent 1 · ${esc(v.name)}</span><small>${esc(shortVer(v.version, 'v3'))} · ${v.configured ? '已连通' : '未配 Key'}</small></h4>
-          <small>Agent ID: ${esc(v.agent_id)}</small>
+          <small>单店拜访 / 变更对比 · ID: ${esc(v.agent_id)}</small>
         </div>
         <div class="aos-cfg-box">
           <h4><span>Agent 2 · ${esc(co.name)}</span><small>${esc(shortVer(co.version, 'v2'))} · ${co.configured ? '已连通' : '未配 Key'}</small></h4>
-          <small>Agent ID: ${esc(co.agent_id)}</small>
+          <small>新人陪练 4 检查点复评 · ID: ${esc(co.agent_id)}</small>
+        </div>
+        <div class="aos-cfg-box">
+          <h4><span>Agent 3 · ${esc(ch.name)}</span><small>${esc(shortVer(ch.version, 'v2'))} · ${ch.configured ? '已连通' : '未配 Key'}</small></h4>
+          <small>连锁运营/IT双卡 · ID: ${esc(ch.agent_id)} · 📚 知识库：${esc(kb.name)}（${esc(kb.id)}）</small>
         </div>
       </div>
       ${merged.length ? `<div class="trace-list">${merged.map((item, idx) => {
@@ -274,7 +296,7 @@
             ${item.answer ? renderMarkdownSafe(item.answer) : '<p class="muted">（仅记录调用摘要，完整正文将在新一次流式调用后自动归档）</p>'}
           </div>
         </details>`;
-      }).join('')}</div>` : '<p class="muted">本次服务尚未产生调用记录。点击页面中的「🤖 调用商汤 Agent 1 / Agent 2」后，每次真实调用的 task_id、耗时与完整输出都会自动归档在这里。</p>'}
+      }).join('')}</div>` : '<p class="muted">本次服务尚未产生调用记录。点击页面中的「🤖 调用商汤 Agent 1 / Agent 2 / Agent 3」后，每次真实调用的 task_id、耗时与完整输出都会自动归档在这里。</p>'}
       <div class="inline" style="margin-top:12px">
         ${merged.length ? '<button type="button" class="btn primary" id="exportTraceBtn">导出实测调用证据 JSON（无密钥）</button>' : ''}
         <button type="button" class="btn" id="refreshTraceBtn">刷新台账</button>
@@ -312,48 +334,47 @@
   }
 
   function openWorkflowModal() {
-    ctx.modal('行访 · MCT 业务流程与 AgentOS 人机分工', `
-      <p class="muted">核心理念：<b>AI/AgentOS 做事实抽取、变更联动与原话陪练；销售与主管把关边界红线、客户确认与交付签认。</b></p>
+    ctx.modal('行访 · MCT 业务流程与 AgentOS 三智能体工作流编排', `
+      <p class="muted">核心架构：<b>后端工作流状态机按场景分流路由至商汤 AgentOS 3 个专职智能体 + 平台知识库底座，输出经本地确定性护栏与主管 HITL 5 项签认放行。</b></p>
       <div class="mct-legend">
-        <span class="mct-chip ai">蓝色 · 商汤 AgentOS + 规则护栏执行</span>
+        <span class="mct-chip ai">蓝色 · 商汤 AgentOS 三智能体 + 知识库 + 规则护栏</span>
         <span class="mct-chip human">琥珀色 · 销售 / 主管人工确认与把关</span>
         <span class="mct-chip loop">青绿色 · 现场条件变更闭环回流</span>
       </div>
       <div class="mct-steps">
         <div class="mct-node human">
-          <b>① 拜访现场采集</b>
-          录入单店/连锁拜访原话、产品边界卡（P01–P04）与复购口径（S04）。
-          <small>输入：脱敏拜访原话 + 边界资料</small>
+          <b>① 拜访采集与边界输入</b>
+          录入单店/连锁原话、CSV 样本；挂载 Raccoon X 知识库（P01–P04 / S04）。
+          <small>知识库 ID：2769209163715942842</small>
         </div>
         <div class="mct-node ai">
-          <b>② 事实抽取与边界核验</b>
-          Agent 1（v3）+ 本地三态规则引擎抽取原文证据，拦截越界承诺。
-          <small>输出：结构化事实 + 待核实清单</small>
+          <b>② Agent 1 · 单店与变更</b>
+          单店事实抽取、3 分钟演示卡、自动抵扣追问与高峰 2人→1人红绿对照。
+          <small>行访-拜访事实与变更分析Agent（v3）</small>
         </div>
         <div class="mct-node ai">
-          <b>③ 单店/连锁方案生成</b>
-          生成 3 分钟演示、边界话术、连锁运营/IT 双卡与四字段 CSV 试算。
-          <small>输出：一客一档可执行材料</small>
+          <b>③ Agent 3 · 连锁双卡</b>
+          结合知识库拆运营卡（30选3/S04）与 IT 卡（CSV 四字段/未验证禁合报）。
+          <small>行访-连锁售前双卡与口径顾问（v2）</small>
         </div>
         <div class="mct-node loop">
-          <b>④ 条件变更闭环联动</b>
-          如「2人→1人无法核销」，红绿对照撤回旧方案并自动重评陪练（4/4→3/4）。
-          <small>联动：Agent 1 变更分析 + Agent 2 复评</small>
+          <b>④ Agent 2 · 陪练闭环</b>
+          单店改条件后自动触发复评，逐字引用学员原话降级提醒（4/4→3/4）。
+          <small>行访-新人陪练原话点评官（v2）</small>
         </div>
         <div class="mct-node human">
-          <b>⑤ 主管 HITL 五项签认</b>
-          人工核对原文证据、自动减钱边界与 P04 空白项，签认后对外交付。
+          <b>⑤ 护栏扫描与 HITL 签认</b>
+          本地逐字核验 + Claim Guard（禁忌 0）+ 主管 5 项红线勾选签认对外交付。
           <small>红线：零越权承诺 · 零编造报价/工期</small>
         </div>
       </div>
       <table class="mct-io-tbl">
-        <thead><tr><th style="width:120px">业务环节</th><th style="width:125px">执行主体</th><th>关键输入 → 交付输出</th></tr></thead>
+        <thead><tr><th style="width:118px">工作流路由</th><th style="width:155px">编排节点（Agent + 护栏）</th><th>关键输入 → 交付输出</th></tr></thead>
         <tbody>
-          <tr><td><b>单店拜访分析</b></td><td>Agent 1（v3）+ 本地护栏</td><td>S01 拜访原话 + P01–P04 → 3分钟演示卡、自动抵扣追问话术、试运行下一步</td></tr>
-          <tr><td><b>现场条件变更</b></td><td>Agent 1（v3）+ Diff 引擎</td><td>修改前/后原话对比 → 红绿差异对照、自动撤回高峰手动核销、平峰替代建议</td></tr>
-          <tr><td><b>连锁试点拆分</b></td><td>Agent 1（v3）+ CSV 引擎</td><td>S02 连锁记录 + S04 口径 + 四字段 CSV → 运营/IT 双卡、四态映射判定（未验证禁合报）</td></tr>
+          <tr><td><b>单店拜访与变更</b></td><td>Agent 1（v3）+ Diff 引擎</td><td>S01 拜访原话/变更 → 3 分钟演示卡、自动减钱追问、红绿前后对照与撤回建议</td></tr>
+          <tr><td><b>连锁试点双卡</b></td><td>Agent 3（v2）+ 知识库 + CSV</td><td>S02 连锁原话 + S04 口径 + 四字段 CSV → 运营/IT 双卡、四态映射判定（未验证禁合报）</td></tr>
           <tr><td><b>新人话术陪练</b></td><td>Agent 2（v2）+ 逐字核验</td><td>最新门店事实 + 学员回答 → 4 检查点逐字引用点评（变体后自动判定 3/4 FAIL）</td></tr>
-          <tr><td><b>对外放行签认</b></td><td>销售主管（HITL）</td><td>AI 初稿 + Claim Guard 扫描报告 → 5 项红线人工勾选签认与归档导出</td></tr>
+          <tr><td><b>质量闸门与放行</b></td><td>Claim Guard + 主管 HITL</td><td>三智能体输出 + 资料边界表 → 禁忌承诺 0 扫描 + 5 项人工勾选签认与证据归档</td></tr>
         </tbody>
       </table>
     `);
@@ -368,29 +389,38 @@
     const remote = !isLoopbackHost();
     const v = st.agents?.visit || { name: '行访-拜访事实与变更分析Agent', agent_id: '722c81e6-a676-4032-92a0-d8bff8384b13', version: 'v3', configured: false };
     const co = st.agents?.coach || { name: '行访-新人陪练原话点评官', agent_id: '3a0285b3-f996-4963-a78b-cc4285ce203d', version: 'v2', configured: false };
-    ctx.modal('连接商汤小浣熊 AgentOS（双智能体）', `
+    const ch = st.agents?.chain || { name: '行访-连锁售前双卡与口径顾问', agent_id: '6de13266-00e3-4b4e-b3c6-7dceffd2dc0f', version: 'v2', kb_name: '行访-产品边界与复购口径手册', configured: false };
+    ctx.modal('连接商汤小浣熊 AgentOS（三专职智能体 + 知识库）', `
       <p class="muted">${remote && st.online
         ? '当前为公网 / 局域网共享访问，已直接复用主机配置好的商汤 AgentOS（无需重填密钥）。直接点击下方「实测连通性」即可验证，如需更换密钥请在本机打开 <code>http://127.0.0.1:8765/</code>。'
-        : '密钥仅保存在本机 Python 服务进程内存，不写盘、不入提交压缩包。也支持在本地 <code>.env</code> 中预配置。'}</p>
+        : '密钥仅保存在本机 Python 服务进程内存，不写盘、不入提交压缩包。也支持在本地 <code>.env</code> 中预配置。未配 Agent 3 时连锁任务会自动平滑降级由 Agent 1 承接。'}</p>
       <div class="aos-cfg-grid">
         <label>AgentOS 服务地址
           <input id="aosBase" type="text" value="${esc(st.base_url || 'https://180.184.249.160')}" ${remote ? 'readonly' : ''}>
         </label>
         <div class="aos-cfg-box">
           <h4><span>Agent 1 · ${esc(v.name)}</span><small>${esc(shortVer(v.version, 'v3'))} · ${v.configured ? '已配置' : '待配 Key'}</small></h4>
-          <small>UUID: ${esc(v.agent_id)}</small>
-          <label>后端服务 API Key（单店/连锁/变更分析）
+          <small>单店拜访 & 条件变更 · UUID: ${esc(v.agent_id)}</small>
+          <label>后端服务 API Key（单店 / 变更分析）
             <input id="aosVisitKey" type="password" autocomplete="off" ${remote ? 'disabled' : ''} placeholder="${remote ? '已共享主机密钥（仅主机本机可修改）' : v.configured ? '已配置（留空保持不变，输入新值可覆盖）' : '在 Raccoon X → 访问 → API Key 生成后粘贴'}">
           </label>
           <div id="probeVisit"></div>
         </div>
         <div class="aos-cfg-box">
           <h4><span>Agent 2 · ${esc(co.name)}</span><small>${esc(shortVer(co.version, 'v2'))} · ${co.configured ? '已配置' : '待配 Key'}</small></h4>
-          <small>UUID: ${esc(co.agent_id)}</small>
-          <label>后端服务 API Key（新人陪练 4 检查点复评）
+          <small>新人陪练 4 检查点 · UUID: ${esc(co.agent_id)}</small>
+          <label>后端服务 API Key（新人陪练原话复评）
             <input id="aosCoachKey" type="password" autocomplete="off" ${remote ? 'disabled' : ''} placeholder="${remote ? '已共享主机密钥（仅主机本机可修改）' : co.configured ? '已配置（留空保持不变，输入新值可覆盖）' : '在 Raccoon X → 访问 → API Key 生成后粘贴'}">
           </label>
           <div id="probeCoach"></div>
+        </div>
+        <div class="aos-cfg-box">
+          <h4><span>Agent 3 · ${esc(ch.name)}</span><small>${esc(shortVer(ch.version, 'v2'))} · ${ch.configured ? '已配置' : '待配 Key'}</small></h4>
+          <small>连锁运营/IT双卡（📚 绑定知识库） · UUID: ${esc(ch.agent_id)}</small>
+          <label>后端服务 API Key（连锁双卡与 S04 口径）
+            <input id="aosChainKey" type="password" autocomplete="off" ${remote ? 'disabled' : ''} placeholder="${remote ? '已共享主机密钥（仅主机本机可修改）' : ch.configured ? '已配置（留空保持不变，输入新值可覆盖）' : '在 Raccoon X → Agent 3 → 访问 → API Key 生成后粘贴'}">
+          </label>
+          <div id="probeChain"></div>
         </div>
       </div>
       <div class="inline">
@@ -425,9 +455,11 @@
       const body = remote ? { probe: true } : { base_url: panel.querySelector('#aosBase').value.trim(), probe: true };
       const vk = panel.querySelector('#aosVisitKey').value.trim();
       const ck = panel.querySelector('#aosCoachKey').value.trim();
+      const chk = panel.querySelector('#aosChainKey').value.trim();
       if (!remote && vk) body.visit_api_key = vk;
       if (!remote && ck) body.coach_api_key = ck;
-      if (!vk && !ck && !st.online) {
+      if (!remote && chk) body.chain_api_key = chk;
+      if (!vk && !ck && !chk && !st.online) {
         errBox.textContent = remote
           ? '主机尚未配置商汤 AgentOS 密钥，请先在主机打开 http://127.0.0.1:8765/ 配置。'
           : '请至少粘贴一个智能体的 API Key。';
@@ -441,6 +473,7 @@
         window.xfAdvisor.syncAgentOS(res.status);
         const pv = res.probes?.visit;
         const pc = res.probes?.coach;
+        const pch = res.probes?.chain;
         if (pv) {
           panel.querySelector('#probeVisit').innerHTML = pv.ok
             ? `<div class="aos-probe-ok">✓ 连通成功 · 版本 ${esc(shortVer(pv.version, 'v3'))} · ${pv.latency_ms}ms</div>`
@@ -451,8 +484,14 @@
             ? `<div class="aos-probe-ok">✓ 连通成功 · 版本 ${esc(shortVer(pc.version, 'v2'))} · ${pc.latency_ms}ms</div>`
             : `<div class="aos-probe-err">✗ ${esc(pc.error)}</div>`;
         }
-        const anyOk = (pv && pv.ok) || (pc && pc.ok) || res.status.online;
-        if (anyOk && !(pv && !pv.ok) && !(pc && !pc.ok)) {
+        if (pch) {
+          panel.querySelector('#probeChain').innerHTML = pch.ok
+            ? `<div class="aos-probe-ok">✓ 连通成功 · 版本 ${esc(shortVer(pch.version, 'v2'))} · ${pch.latency_ms}ms</div>`
+            : `<div class="aos-probe-err">✗ ${esc(pch.error)}</div>`;
+        }
+        const anyOk = (pv && pv.ok) || (pc && pc.ok) || (pch && pch.ok) || res.status.online;
+        const anyFail = (pv && !pv.ok) || (pc && !pc.ok) || (pch && !pch.ok);
+        if (anyOk && !anyFail) {
           ctx.toast('商汤 AgentOS 已连接，可直接在业务界面实时调用！');
           setTimeout(() => {
             if (panel.open) panel.close();
@@ -611,13 +650,17 @@
     throw new Error('等待商汤 AgentOS 超过 10 分钟，已保留本地规则结果。');
   }
 
-  async function runDirectAgentOS(c, tab, btn) {
+  async function runDirectAgentOS(c, tab, btn, opts = {}) {
     const st = agentStatus();
-    const slot = tab === 'coach' ? 'coach' : 'visit';
+    const slot = tab === 'coach'
+      ? 'coach'
+      : tab === 'chain'
+        ? (st.agents?.chain?.configured ? 'chain' : 'visit')
+        : 'visit';
     if (!st.agents?.[slot]?.configured) {
       openAgentOSModal(() => {
         const freshBtn = document.getElementById('runAosBtn');
-        if (freshBtn) runDirectAgentOS(c, tab, freshBtn);
+        if (freshBtn) runDirectAgentOS(c, tab, freshBtn, opts);
       });
       return;
     }
@@ -628,7 +671,8 @@
     const prevRecord = c.history?.[0]?.payload?.visit_records?.[0]?.text || '';
     const task = tab === 'coach' ? 'coach' : tab === 'chain' ? 'chain' : prevRecord ? 'change' : 'visit';
     const taskLabels = { coach: '新人陪练原话复评', chain: '连锁运营/IT双卡分析', change: '条件变更对比分析', visit: '单店拜访事实分析' };
-    const body = { payload: c.payload, task };
+    const mode = opts.mode || aosMode || 'fast';
+    const body = { payload: c.payload, task, mode, force: Boolean(opts.force) };
     if (task === 'change') body.previous_text = prevRecord;
     if (task === 'coach') {
       const ta = document.querySelector('.coach-shell textarea');
@@ -642,6 +686,8 @@
     }
 
     const agentMeta = st.agents?.[slot] || {};
+    const defaultName = slot === 'coach' ? '行访-新人陪练原话点评官' : slot === 'chain' ? '行访-连锁售前双卡与口径顾问' : '行访-拜访事实与变更分析Agent';
+    const defaultVer = slot === 'visit' ? 'v3' : 'v2';
     const ctrl = new AbortController();
     const runState = {
       key: c.key + ':' + tab,
@@ -652,8 +698,8 @@
       taskId: '',
       partialAnswer: '',
       label: taskLabels[task] || '智能体调用',
-      agentName: agentMeta.name || (slot === 'coach' ? '行访-新人陪练原话点评官' : '行访-拜访事实与变更分析Agent'),
-      version: shortVer(agentMeta.version, slot === 'coach' ? 'v2' : 'v3'),
+      agentName: agentMeta.name || defaultName,
+      version: shortVer(agentMeta.version, defaultVer),
       timer: null,
     };
     activeRun = runState;
@@ -718,7 +764,10 @@
       if (res.trace) recordTrace(res.trace);
       if (activeRun === runState) activeRun = null;
       const box = document.getElementById('agentosPanel');
-      if (box) box.innerHTML = renderAgentResultHTML(res);
+      if (box) {
+        box.innerHTML = renderAgentResultHTML(res);
+        bindResultActions(box, c, tab);
+      }
       updateTracePill();
       const guardPill = document.getElementById('aosGuardPill');
       if (guardPill) {
@@ -726,8 +775,9 @@
         guardPill.className = `f-pill ${cnt === 0 ? 'ok' : 'warn'}`;
         guardPill.textContent = `禁忌承诺 ${cnt}`;
       }
-      const ver = shortVer(res.trace?.version, slot === 'coach' ? 'v2' : 'v3');
-      ctx.toast(`商汤 AgentOS 调用成功（${ver} · ${(res.trace.latency_ms / 1000).toFixed(1)}s）`);
+      const ver = shortVer(res.trace?.version, slot === 'visit' ? 'v3' : 'v2');
+      const secText = res.cache_hit ? '缓存秒出' : `${(res.trace.latency_ms / 1000).toFixed(1)}s`;
+      ctx.toast(`商汤 AgentOS 调用成功（${ver} · ${res.mode === 'deep' ? '详版' : '极速'} · ${secText}）`);
     } catch (err) {
       if (activeRun === runState) activeRun = null;
       const box = document.getElementById('agentosPanel');
@@ -796,28 +846,35 @@
     const savedRes = lastResultByClient.get(c.key + ':' + tab) || findCachedForTab(tab);
     const guardCount = savedRes?.claim_guard?.violation_count || 0;
 
+    const modeSwitchHTML = `<button type="button" class="f-btn mode-toggle ${aosMode === 'fast' ? 'fast-on' : ''}" id="aosModeToggle" title="点击切换极速现场模式（≤220字，适合3分钟对话）或深度详版">${aosMode === 'fast' ? '⚡ 极速版' : '📄 深度版'}</button>`;
     let presetsHTML = '';
     if (tab === 'store') {
       presetsHTML = `
         <button type="button" class="f-btn" data-preset="s01Base">📌 S01 基线（2人）</button>
         <button type="button" class="f-btn hot" data-preset="s01Mutated">⚡ 改条件：1人无法核销</button>
         <button type="button" class="f-btn" data-preset="s01Mismatch">🔍 反例：时段错位</button>
+        ${modeSwitchHTML}
         <button type="button" class="f-btn agentos" id="runAosBtn">🤖 调用商汤 Agent 1 ${c.history?.length ? '做变更分析' : '实时分析'}</button>`;
     } else if (tab === 'chain') {
+      const chainReady = st.agents?.chain?.configured;
       presetsHTML = `
         <button type="button" class="f-btn" data-preset="s02Base">📌 S02 映射未验证</button>
         <button type="button" class="f-btn" data-preset="s02Verified">✅ 变体：手机号映射已验证</button>
-        <button type="button" class="f-btn agentos" id="runAosBtn">🤖 调用商汤 Agent 1 拆双卡</button>`;
+        ${modeSwitchHTML}
+        <button type="button" class="f-btn agentos" id="runAosBtn">🤖 调用商汤 ${chainReady ? 'Agent 3（知识库）' : 'Agent 3'} 拆双卡</button>`;
     } else if (tab === 'coach') {
       presetsHTML = `
         <button type="button" class="f-btn" id="fillTraineeBtn">📝 填入标准学员回答（4/4→3/4）</button>
+        ${modeSwitchHTML}
         <button type="button" class="f-btn agentos" id="runAosBtn">🤖 调用商汤 Agent 2 原话复评</button>`;
     }
 
     const vVer = shortVer(st.agents?.visit?.version, 'v3');
     const cVer = shortVer(st.agents?.coach?.version, 'v2');
+    const chVer = shortVer(st.agents?.chain?.version, 'v2');
+    const cnt = st.online_count || [st.agents?.visit, st.agents?.coach, st.agents?.chain].filter(a => a?.configured).length;
     const aosBadgeText = st.online
-      ? `商汤 AgentOS 在线 · ${vVer} / ${cVer}`
+      ? `商汤 AgentOS ${cnt}/3 在线 · ${vVer}/${cVer}/${chVer}`
       : '商汤 AgentOS 未配 Key（点击连接）';
 
     strip.innerHTML = `<div class="finals-strip">
@@ -852,6 +909,14 @@
         ctx.toast('已填入标准学员回答，点「提前结束并点评」或「调用商汤 Agent 2」即可查看 4 检查点评分。');
       };
     }
+    const modeBtn = strip.querySelector('#aosModeToggle');
+    if (modeBtn) {
+      modeBtn.onclick = () => {
+        aosMode = aosMode === 'fast' ? 'deep' : 'fast';
+        mount(c, tab);
+        ctx.toast(aosMode === 'fast' ? '已切换为「⚡ 极速现场版」（≤220字，适配 3 分钟拜访）' : '已切换为「📄 深度详版」（完整表格与分节报告）');
+      };
+    }
     const runBtn = strip.querySelector('#runAosBtn');
     if (runBtn) {
       runBtn.onclick = () => runDirectAgentOS(c, tab, runBtn);
@@ -862,6 +927,7 @@
         panelBox.innerHTML = renderLiveProgressHTML(activeRun);
       } else {
         panelBox.innerHTML = savedRes ? renderAgentResultHTML(savedRes) : '';
+        if (savedRes) bindResultActions(panelBox, c, tab);
       }
     }
 

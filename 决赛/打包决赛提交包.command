@@ -9,7 +9,7 @@ STAGE_DIR="$(mktemp -d)"
 
 trap 'rm -rf "$STAGE_DIR"' EXIT
 
-echo "1/4 运行全量自动化单元测试（107 项）..."
+echo "1/4 运行全量自动化单元测试（109 项）..."
 cd "$DIR"
 python3 -m unittest discover -s tests -q
 

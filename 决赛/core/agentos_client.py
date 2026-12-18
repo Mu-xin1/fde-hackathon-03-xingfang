@@ -77,6 +77,7 @@ _RUNTIME_STATE: Dict[str, Any] = {
     "insecure_tls": None,
     "traces": [],
     "results": [],
+    "fingerprint_cache": {},
 }
 
 CLAIM_GUARD_PATTERNS: List[Tuple[str, re.Pattern]] = [
@@ -233,9 +234,37 @@ def record_cached_result(result: Dict[str, Any]) -> None:
         "claim_guard": result.get("claim_guard") or result.get("guard") or {"passed": True, "violation_count": 0, "violations": []},
         "task": result.get("task") or "",
         "label": result.get("label") or (result.get("trace") or {}).get("task_label") or "",
+        "mode": result.get("mode") or "fast",
     }
     _RUNTIME_STATE["results"].insert(0, entry)
     del _RUNTIME_STATE["results"][12:]
+
+
+def get_fingerprint_cache(fingerprint: str) -> Optional[Dict[str, Any]]:
+    cached = _RUNTIME_STATE["fingerprint_cache"].get(fingerprint)
+    if not cached:
+        return None
+    out = dict(cached)
+    out["trace"] = dict(cached.get("trace") or {})
+    out["trace"]["cache_hit"] = True
+    out["cache_hit"] = True
+    return out
+
+
+def set_fingerprint_cache(fingerprint: str, result: Dict[str, Any]) -> None:
+    if not fingerprint or not isinstance(result, dict) or not result.get("answer"):
+        return
+    cache = _RUNTIME_STATE["fingerprint_cache"]
+    cache[fingerprint] = {
+        "answer": result["answer"],
+        "trace": dict(result.get("trace") or {}),
+        "claim_guard": dict(result.get("claim_guard") or {}),
+        "task": result.get("task") or "",
+        "label": result.get("label") or "",
+        "mode": result.get("mode") or "fast",
+    }
+    while len(cache) > 32:
+        cache.pop(next(iter(cache)))
 
 
 def set_runtime_config(data: Dict[str, Any]) -> Dict[str, Any]:
@@ -247,6 +276,7 @@ def set_runtime_config(data: Dict[str, Any]) -> Dict[str, Any]:
         _RUNTIME_STATE["versions"] = {"visit": "", "coach": "", "chain": ""}
         _RUNTIME_STATE["insecure_tls"] = None
         _RUNTIME_STATE["results"] = []
+        _RUNTIME_STATE["fingerprint_cache"] = {}
         return get_public_status()
 
     base = str(data.get("base_url") or "").strip().rstrip("/")

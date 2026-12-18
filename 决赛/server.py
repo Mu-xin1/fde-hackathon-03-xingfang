@@ -36,10 +36,16 @@ def start_agentos_job(payload, data):
     if len(payload["visit_records"]) != 1:
         raise ValueError("请选择一位客户再操作。")
     task = data.get("task") or "visit"
-    slot = "coach" if task == "coach" else "visit"
+    if task == "coach":
+        slot = "coach"
+    elif task == "chain":
+        slot = "chain" if get_agentos_config("chain")["configured"] else "visit"
+    else:
+        slot = "visit"
     cfg = get_agentos_config(slot)
     if not cfg["configured"]:
-        raise ValueError(f"请先配置商汤 AgentOS「{cfg['name']}」的 API Key（点击顶部「商汤 AgentOS」连接）。")
+        target_name = get_agentos_config("chain")["name"] if task == "chain" else cfg["name"]
+        raise ValueError(f"请先配置商汤 AgentOS「{target_name}」的 API Key（点击顶部「商汤 AgentOS」连接）。")
 
     job_id = str(uuid.uuid4())
     label_map = {
@@ -305,8 +311,9 @@ class Handler(BaseHTTPRequestHandler):
             req_path = urlsplit(self.path).path
             if req_path == "/api/agentos/config" and not self.is_loopback_client():
                 mutation_keys = {
-                    "clear", "visit_api_key", "coach_api_key",
-                    "visit_agent_id", "coach_agent_id", "visit_version", "coach_version", "insecure_tls",
+                    "clear", "visit_api_key", "coach_api_key", "chain_api_key",
+                    "visit_agent_id", "coach_agent_id", "chain_agent_id",
+                    "visit_version", "coach_version", "chain_version", "insecure_tls",
                 }
                 has_mutation = any(data.get(k) for k in mutation_keys)
                 if not self.agentos_invoke_allowed() or has_mutation:
@@ -315,7 +322,7 @@ class Handler(BaseHTTPRequestHandler):
                 probes = {}
                 st = get_public_status()
                 if data.get("probe") is True:
-                    for slot in ("visit", "coach"):
+                    for slot in ("visit", "coach", "chain"):
                         if st["agents"][slot]["configured"]:
                             try:
                                 probes[slot] = probe_agent(slot)

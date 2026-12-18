@@ -172,6 +172,69 @@ class AgentOSTests(unittest.TestCase):
         self.assertEqual(info["version"], "v3")
         self.assertEqual(info["version_id"], "94e6fd5c-f00f-41cb-9041-8988f2f534a2")
 
+    def test_three_agent_status_kb_and_chain_routing(self):
+        agentos_client.set_runtime_config(
+            {
+                "visit_api_key": "secret-visit-key-111111",
+                "coach_api_key": "secret-coach-key-222222",
+                "chain_api_key": "secret-chain-key-333333",
+            }
+        )
+        st = agentos_client.get_public_status()
+        self.assertTrue(st["all_online"])
+        self.assertEqual(st["online_count"], 3)
+        self.assertEqual(st["agents"]["chain"]["agent_id"], "6de13266-00e3-4b4e-b3c6-7dceffd2dc0f")
+        self.assertEqual(st["agents"]["chain"]["version"], "v2")
+        self.assertEqual(st["knowledge_base"]["id"], "2769209163715942842")
+        dumped = json.dumps(st, ensure_ascii=False)
+        for sec in ("secret-visit-key-111111", "secret-coach-key-222222", "secret-chain-key-333333"):
+            self.assertNotIn(sec, dumped)
+
+        payload = {**self.public, "visit_records": [dict(self.public["visit_records"][1])]}
+        sse_lines = ["event: message", 'data: {"answer":"运营卡与IT卡已拆分，未验证映射前严禁合报跨系统总复购率。"}', "", "event: message_end", "data: {}", ""]
+        with mock.patch("urllib.request.urlopen", return_value=FakeSSEResponse(sse_lines)):
+            res = agentos_deep_analyze(payload, {"task": "chain"})
+        self.assertEqual(res["trace"]["slot"], "chain")
+        self.assertEqual(res["trace"]["agent_id"], "6de13266-00e3-4b4e-b3c6-7dceffd2dc0f")
+        self.assertTrue(res["claim_guard"]["passed"])
+
+    def test_chain_falls_back_to_visit_agent_when_chain_key_missing(self):
+        agentos_client.set_runtime_config({"visit_api_key": "secret-visit-key-111111"})
+        payload = {**self.public, "visit_records": [dict(self.public["visit_records"][1])]}
+        sse_lines = ["event: message", 'data: {"answer":"未验证跨系统映射前先按POS分开统计。"}', "", "event: message_end", "data: {}", ""]
+        with mock.patch("urllib.request.urlopen", return_value=FakeSSEResponse(sse_lines)):
+            res = agentos_deep_analyze(payload, {"task": "chain"})
+        self.assertEqual(res["trace"]["slot"], "visit")
+        self.assertEqual(res["trace"]["agent_id"], "722c81e6-a676-4032-92a0-d8bff8384b13")
+
+    def test_fast_mode_default_and_fingerprint_cache_with_force_bypass(self):
+        agentos_client.set_runtime_config({"visit_api_key": "secret-demo-key-123456"})
+        payload = {**self.public, "visit_records": [dict(self.public["visit_records"][0])]}
+        seen_queries = []
+
+        def fake_urlopen(req, timeout=None, context=None):
+            body = json.loads(req.data.decode("utf-8"))
+            seen_queries.append(body["query"])
+            return FakeSSEResponse(["event: message", 'data: {"answer":"1) 先核实分工。不承诺自动减钱。"}', "", "event: message_end", "data: {}", ""])
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            r1 = agentos_deep_analyze(payload, {"task": "visit"})
+            self.assertEqual(r1["mode"], "fast")
+            self.assertFalse(r1["cache_hit"])
+            self.assertIn("极速现场模式", seen_queries[0])
+
+            r2 = agentos_deep_analyze(payload, {"task": "visit"})
+            self.assertTrue(r2["cache_hit"])
+            self.assertEqual(len(seen_queries), 1)
+
+            r3 = agentos_deep_analyze(payload, {"task": "visit", "force": True})
+            self.assertFalse(r3["cache_hit"])
+            self.assertEqual(len(seen_queries), 2)
+
+            r4 = agentos_deep_analyze(payload, {"task": "visit", "mode": "deep"})
+            self.assertEqual(r4["mode"], "deep")
+            self.assertNotIn("极速现场模式", seen_queries[2])
+
 
 if __name__ == "__main__":
     unittest.main()

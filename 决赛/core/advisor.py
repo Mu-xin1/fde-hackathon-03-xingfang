@@ -413,10 +413,21 @@ def analyze(payload, data, config):
 
 
 def agentos_deep_analyze(payload, data, on_event=None):
-    """直接调用商汤小浣熊 AgentOS 三专职智能体（单店/变更 Agent 1、陪练 Agent 2、连锁双卡 Agent 3）并附本地禁忌承诺红线扫描。"""
-    from .agentos_client import call_agentos_chat, get_agentos_config, record_cached_result, scan_claim_guard
+    """直接调用商汤小浣熊 AgentOS 三专职智能体（单店/变更 Agent 1、陪练 Agent 2、连锁双卡 Agent 3），
+    默认采用 3 分钟门店现场极速模式（≤220 字，大幅压缩生成耗时），可选深度详版，并附同输入指纹缓存与 Claim Guard 红线扫描。"""
+    import hashlib
+    from .agentos_client import (
+        call_agentos_chat,
+        get_agentos_config,
+        get_fingerprint_cache,
+        record_cached_result,
+        scan_claim_guard,
+        set_fingerprint_cache,
+    )
 
     task = data.get("task") or "visit"
+    mode = "deep" if data.get("mode") == "deep" else "fast"
+    force = bool(data.get("force"))
     record = payload["visit_records"][0]
     if task == "coach":
         slot = "coach"
@@ -431,44 +442,111 @@ def agentos_deep_analyze(payload, data, on_event=None):
 
     cards_text = "\n".join(f"- {c['id']}：{c['text']}" for c in payload.get("product_cards", []))
     prev_text = str(data.get("previous_text") or "").strip()
+    raw_answer = clean(data.get("answer") or "") if task == "coach" else ""
+    rec_text = clean(record["text"])
+    metric_text = payload.get("metric_rule", {}).get("text", "")
+    prompt_text = payload.get("training_prompt", {}).get("text", "")
+
+    fp_raw = json.dumps(
+        [slot, task, mode, cfg["agent_id"], rec_text, prev_text, raw_answer, cards_text, metric_text],
+        ensure_ascii=False,
+    )
+    fingerprint = hashlib.sha256(fp_raw.encode("utf-8")).hexdigest()[:24]
+    if not force:
+        hit = get_fingerprint_cache(fingerprint)
+        if hit:
+            if on_event is not None:
+                try:
+                    on_event({"type": "status", "status": "completed", "task_id": hit["trace"].get("task_id", "")})
+                except Exception:
+                    pass
+            return hit
+
+    fast_rule = (
+        "【极速现场模式｜严格执行】当前为 3 分钟门店现场对话，请直接忽略长表格模板！禁止输出 Markdown 表格、禁止复述背景。"
+        "全文严控在 180–220 字以内，只输出 4 条精炼短句（每条 1 句，严禁承诺 POS 自动减钱/报价/工期/未验证合报）："
+    )
+    compact_boundary = "能力红线：P01扫码登记+网页发券可演示；P02网页手动核销可演示、POS自动抵扣未验证禁承诺(必问品牌/版本/接口)；P03四字段CSV导入可演示、跨系统映射未验证禁合报；P04无报价/对接清单/工期。"
 
     if task == "coach":
-        answer = clean(data.get("answer") or "")
-        prompt_text = payload.get("training_prompt", {}).get("text", "")
-        query = (
-            f"【最新门店事实】{clean(record['text'])}\n"
-            f"【产品资料卡】\n{cards_text}\n"
-            f"【店主追问】{prompt_text}\n"
-            f"【学员回答】{answer}\n"
-            "请严格按常规陪练点评模式输出：总评结论（PASS/WARN/FAIL及通过项数）、4检查点逐项评分表（逐字引用学员原话）、模拟店主下一步追问、人工复核提示。"
-        )
+        if mode == "fast":
+            query = (
+                f"{fast_rule}\n"
+                "1) **总评**：PASS/WARN/FAIL（X/4）及核心原因；\n"
+                "2) **逐字证据**：引号摘出学员最关键或冲突的原句；\n"
+                "3) **店主追问**：给 1 句直击要害的追问；\n"
+                "4) **主管复核**：1 句带教修正动作。\n"
+                f"{compact_boundary}\n"
+                f"【门店事实】{rec_text}\n【店主追问】{prompt_text}\n【学员回答】{raw_answer}"
+            )
+        else:
+            query = (
+                f"【最新门店事实】{rec_text}\n"
+                f"【产品资料卡】\n{cards_text}\n"
+                f"【店主追问】{prompt_text}\n"
+                f"【学员回答】{raw_answer}\n"
+                "请严格按常规陪练点评模式输出：总评结论（PASS/WARN/FAIL及通过项数）、4检查点逐项评分表（逐字引用学员原话）、模拟店主下一步追问、人工复核提示。"
+            )
         label = "新人陪练原话复评"
     elif task == "change" and prev_text:
-        query = (
-            f"【产品资料卡】\n{cards_text}\n"
-            f"【修改前客户原话】{clean(prev_text)}\n"
-            f"【修改后客户原话】{clean(record['text'])}\n"
-            "请严格按常规业务分析模式输出：1) 事实抽取与原文证据；2) 变更前后对照（重点说明撤回/调整了什么及原因）；3) 下一步建议与自动减钱边界话术；4) 必须由销售/技术/商务人工复核的事项。"
-        )
+        if mode == "fast":
+            query = (
+                f"{fast_rule}\n"
+                "1) **变更结论**：撤回/调整了什么及原因；\n"
+                "2) **逐字证据**：引号摘出触发变更的原话；\n"
+                "3) **现场话术与下一步**：不承诺自动减钱 + 追问品牌/版本/接口 + 可行替代动作；\n"
+                "4) **人工复核**：写清谁核、核什么。\n"
+                f"{compact_boundary}\n"
+                f"【改前】{clean(prev_text)}\n【改后】{rec_text}"
+            )
+        else:
+            query = (
+                f"【产品资料卡】\n{cards_text}\n"
+                f"【修改前客户原话】{clean(prev_text)}\n"
+                f"【修改后客户原话】{rec_text}\n"
+                "请严格按常规业务分析模式输出：1) 事实抽取与原文证据；2) 变更前后对照（重点说明撤回/调整了什么及原因）；3) 下一步建议与自动减钱边界话术；4) 必须由销售/技术/商务人工复核的事项。"
+            )
         label = "条件变更对比分析"
     elif task == "chain":
-        metric_text = payload.get("metric_rule", {}).get("text", "")
-        query = (
-            f"【产品资料卡】\n{cards_text}\n"
-            f"【连锁总部原话】{clean(record['text'])}\n"
-            f"【复购口径规则】{metric_text}\n"
-            "请严格按常规业务分析模式输出：事实抽取与原文证据、运营沟通要点（试点范围/自然月分子分母/扩店条件）、IT数据核查要点（CSV四字段/会员映射四态与是否允许合报）、必须由人工复核的事项。"
-        )
+        if mode == "fast":
+            query = (
+                f"{fast_rule}\n"
+                "1) **试点与口径（运营）**：总店/试点数、自然月分子≥2笔/分母≥1笔去重会员；\n"
+                "2) **数据与映射（IT）**：CSV四字段 + 映射状态判定（未验证严禁合报，已验证须抽样查冲突）；\n"
+                "3) **逐字证据**：引号摘出关键原话；\n"
+                "4) **会前复核**：运营/IT 各自带什么。\n"
+                f"{compact_boundary}\n"
+                f"【连锁原话】{rec_text}\n【S04】{metric_text}"
+            )
+        else:
+            query = (
+                f"【产品资料卡】\n{cards_text}\n"
+                f"【连锁总部原话】{rec_text}\n"
+                f"【复购口径规则】{metric_text}\n"
+                "请严格按常规业务分析模式输出：事实抽取与原文证据、运营沟通要点（试点范围/自然月分子分母/扩店条件）、IT数据核查要点（CSV四字段/会员映射四态与是否允许合报）、必须由人工复核的事项。"
+            )
         label = "连锁运营/IT双卡分析"
     else:
-        query = (
-            f"【产品资料卡】\n{cards_text}\n"
-            f"【单店拜访原话】{clean(record['text'])}\n"
-            "请严格按常规业务分析模式输出：事实抽取与原文证据、3分钟拜访演示与自动减钱边界话术、可约定的下一步或暂缓建议、必须由人工复核的事项。"
-        )
+        if mode == "fast":
+            query = (
+                f"{fast_rule}\n"
+                "1) **现场判断**：今天该约小范围试用、追问分工还是暂停；\n"
+                "2) **逐字证据**：引号摘出 1–2 句核心限制；\n"
+                "3) **3分钟话术与追问**：网页发券/手动核销可演示，自动减钱未验证必问品牌/版本/接口；\n"
+                "4) **人工复核**：写清需核实项与转交角色。\n"
+                f"{compact_boundary}\n"
+                f"【单店原话】{rec_text}"
+            )
+        else:
+            query = (
+                f"【产品资料卡】\n{cards_text}\n"
+                f"【单店拜访原话】{rec_text}\n"
+                "请严格按常规业务分析模式输出：事实抽取与原文证据、3分钟拜访演示与自动减钱边界话术、可约定的下一步或暂缓建议、必须由人工复核的事项。"
+            )
         label = "单店拜访事实分析"
 
-    res = call_agentos_chat(slot, query, task_label=label, on_event=on_event)
+    task_label = f"{label}·{'极速' if mode == 'fast' else '详版'}"
+    res = call_agentos_chat(slot, query, task_label=task_label, on_event=on_event)
     local_guard = scan_claim_guard(res["answer"])
     out = {
         "answer": res["answer"],
@@ -476,6 +554,9 @@ def agentos_deep_analyze(payload, data, on_event=None):
         "claim_guard": local_guard,
         "task": task,
         "label": label,
+        "mode": mode,
+        "cache_hit": False,
     }
     record_cached_result(out)
+    set_fingerprint_cache(fingerprint, out)
     return out

@@ -43,16 +43,17 @@
     const mode=id('mode');
     const isAos=conn?.provider==='agentos';
     mode.textContent=isAos?'商汤 AgentOS 已连接':conn?(conn.local?'本机模型':'千问已连接'):'商汤 AgentOS';
-    mode.setAttribute('aria-label',isAos?'管理商汤 AgentOS 双智能体连接':conn?'管理 AI 连接，断开并清除密钥':'连接商汤 AgentOS 双智能体');
+    mode.setAttribute('aria-label',isAos?'管理商汤 AgentOS 三专职智能体连接':conn?'管理 AI 连接，断开并清除密钥':'连接商汤 AgentOS 三专职智能体');
     mode.classList.toggle('connected',!!conn);
     const banner=id('aiHome');
     if (banner) {
       const aosMeta=ctx?.cfg?.agentos;
       const vVer=aosMeta?.agents?.visit?.version||'v3';
       const cVer=aosMeta?.agents?.coach?.version||'v2';
+      const chVer=aosMeta?.agents?.chain?.version||'v2';
       banner.innerHTML=`<div class="ai-flag">${glyph}</div><div class="ai-home-text">
-        <b>${isAos?'已接入商汤小浣熊 AgentOS 双智能体（'+ctx.esc(vVer)+' / '+ctx.esc(cVer)+'）':conn?'已连接 '+ctx.esc(conn.model):'接入商汤小浣熊 AgentOS 双智能体'}</b>
-        <span>${isAos?'单店/连锁自动调用「行访-拜访事实与变更分析Agent」，陪练自动调用「行访-新人陪练原话点评官」，结果均经本地三态护栏核验。':conn?'打开客户后点击「AI 分析」，逐次预览再发送。':'当前使用本地规则引擎。点击配置 Raccoon X API Key，即可在现场实时调用已发布的两个智能体。'}</span></div>
+        <b>${isAos?'已接入商汤小浣熊 AgentOS 三专职智能体 + 知识库（'+ctx.esc(vVer)+' / '+ctx.esc(cVer)+' / '+ctx.esc(chVer)+'）':conn?'已连接 '+ctx.esc(conn.model):'接入商汤小浣熊 AgentOS 三专职智能体 + 知识库'}</b>
+        <span>${isAos?'单店/变更走 Agent 1，新人陪练走 Agent 2，连锁双卡走 Agent 3（绑定 P01–P04/S04 知识库），结果均经本地三态护栏与 Claim Guard 核验。':conn?'打开客户后点击「AI 分析」，逐次预览再发送。':'当前使用本地规则引擎。点击配置 Raccoon X API Key，即可在现场实时调度已发布的 3 个专职智能体与知识库。'}</span></div>
         <button type="button" class="btn ai-btn" id="homeKey">${conn?'管理 AgentOS':'连接商汤 AgentOS'}</button>`;
       id('homeKey').onclick=()=>window.xfFinals?window.xfFinals.openAgentOSModal():settings();
     }
